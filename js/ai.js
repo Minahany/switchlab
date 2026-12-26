@@ -25,7 +25,7 @@ window.AI = (function () {
     return {
       v: 1,
       experiment: "task-switching, cue on every trial",
-      blocks: { baseline: 3, trialsPerBlock: 24, cueMs: 500, maxResponseMs: 2500 },
+      blocks: { baseline: 3, trialsPerBlock: 17, cueMs: 500, maxResponseMs: 2500 },
       counts: {
         presented: analysis.counts.presented,
         correct: analysis.counts.correct,

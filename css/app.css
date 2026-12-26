@@ -217,7 +217,7 @@ html[dir="rtl"] .field__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic
 .key{ display:flex; align-items:center; justify-content:center; gap:10px; min-height:64px; background:var(--field); color:var(--field-dim); border:0; font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .key kbd{ border:1px solid var(--field-rule); border-radius:3px; padding:2px 7px; color:var(--field-ink); font-family:var(--mono); font-size:11px; }
 .key:active{ background:#141A22; }
-@media (min-width:720px){ .field__legend{ display:flex; justify-content:space-between; padding:0 24px; } .key{ min-width:180px; } .key kbd{ display:inline-block; } }
+@media (min-width:720px){ .field__legend{ display:flex; justify-content:center; gap:40px; padding:0 24px; background:transparent; } .key{ min-width:0; min-height:34px; padding:0 4px; background:transparent; font-size:11px; gap:7px; } .key kbd{ display:inline-block; padding:1px 6px; } }
 .field__countdown{ font-family:var(--mono); font-size:72px; color:var(--field-ink); }
 
 /* ---------- block break ---------- */

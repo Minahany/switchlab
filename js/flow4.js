@@ -30,7 +30,7 @@
     S.startedAt = new Date();
     S.blocks = [];
     for (let b = 0; b < 3; b++) {
-      const trials = Experiment.buildBlock({ n: 24, switchRate: 0.5, mapping: S.mapping, blockIndex: b });
+      const trials = Experiment.buildBlock({ n: 17, switchRate: 0.5, mapping: S.mapping, blockIndex: b });
       simulate(trials, { switchMean: 642, repeatMean: 538, sd: 92, accuracy: 0.93 });
       S.blocks.push({ index: b, trials, params: { cueMs: 500, switchRate: 0.5 } });
     }

@@ -148,7 +148,7 @@
                 <p class="small muted mt16">${esc(F("ai.committed", clock(S.committedAt)))}</p>
               </div>
               <div class="card__foot">
-                <span class="lock">⌾ ${esc(T("ai.committed", clock(S.committedAt)))}</span>
+                <span class="lock">⌾ ${esc(F("ai.committed", clock(S.committedAt)))}</span>
                 <button class="btn btn--primary" id="run-block">${esc(T("ai.sealedBtn"))}</button>
               </div>
             </div>
