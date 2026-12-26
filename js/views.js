@@ -176,6 +176,7 @@ window.Views = (function () {
         </div>
 
         <p class="small muted mt24">${esc(T("start.practiceNote"))}</p>
+        <p class="small muted mt8">${esc(T("start.inputNote"))}</p>
         <div class="btn-row mt24">
           <button type="button" class="btn btn--primary" id="begin">${esc(T("start.begin"))}</button>
           <button type="button" class="btn btn--ghost" id="skip-practice">${esc(T("start.skipPractice"))}</button>
