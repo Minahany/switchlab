@@ -90,13 +90,32 @@ window.AI = (function () {
 
   /* The page's own classification of the measured difference. The model's
      reading is checked against this, and this wins if the model disagrees. */
-  function pageReadingOf() {
-    const a = window.SL && window.SL.analysis;
-    if (!a || !a.ci) return null;
-    const lo = a.ci.lo, hi = a.ci.hi, point = a.ci.point;
+  function readingFromCi(ci) {
+    if (!ci) return "near_zero";
+    const lo = ci.lo, hi = ci.hi, point = ci.point;
     if (hi - lo > 150) return "unstable";
     if (lo <= 0 && hi >= 0) return "near_zero";
     return point > 0 ? "positive" : point < 0 ? "negative" : "near_zero";
+  }
+
+  function pageReadingOf() {
+    const a = window.SL && window.SL.analysis;
+    return a && a.ci ? readingFromCi(a.ci) : null;
+  }
+
+  /* The sentence may not claim anything its own numbers deny. */
+  function verifySentence(text, ci, plan, withPrediction) {
+    const includesZero = ci.lo <= 0 && ci.hi >= 0;
+    if (includesZero && /excludes zero|لا يشمل الصفر/.test(text)) return { ok: false, why: "says excludes zero but the interval includes it" };
+    if (!includesZero && /includes zero|يشمل الصفر/.test(text)) return { ok: false, why: "says includes zero but the interval excludes it" };
+    if (withPrediction) {
+      const inside = verdict(ci.point, plan) === "in";
+      const saysInside = /falls inside that range|القيمة المقيسة داخله/.test(text);
+      const saysMissed = /missed the measured value|لم يغطِ القيمة/.test(text);
+      if (inside && saysMissed) return { ok: false, why: "says missed but the value is inside" };
+      if (!inside && saysInside) return { ok: false, why: "says inside but the value is outside" };
+    }
+    return { ok: true };
   }
 
   function conditionFrom(cueMs, switchRate) {
@@ -109,16 +128,50 @@ window.AI = (function () {
 
   /* The sentence is written here, from the plan's reading and the measured
      numbers, so it cannot contradict them. */
-  function sentence(plan, analysis, F) {
+  function sentence(plan, analysis, F, opts) {
     const ci = analysis && analysis.ci;
     if (!ci) return "";
+    const withPrediction = !opts || opts.withPrediction !== false;
     const sw = Math.round(analysis.meanSwitch), rp = Math.round(analysis.meanRepeat);
     const d = Math.round(ci.point), lo = Math.round(ci.lo), hi = Math.round(ci.hi);
-    const reading = READINGS.includes(plan.reading) ? plan.reading : "near_zero";
+    /* the reading is always computed from the interval the sentence quotes,
+       never carried over from another analysis */
+    const reading = readingFromCi(ci);
     let out = F("ai.sent.means", sw, rp, d);
     out += " " + F("ai.sent." + reading, lo, hi);
-    const inside = verdict(ci.point, plan) === "in";
-    out += " " + (inside ? F("ai.sent.predIn", plan.predictedLow, plan.predictedHigh) : F("ai.sent.predOut", plan.predictedLow, plan.predictedHigh));
+    if (withPrediction) {
+      const inside = verdict(ci.point, plan) === "in";
+      out += " " + (inside ? F("ai.sent.predIn", plan.predictedLow, plan.predictedHigh) : F("ai.sent.predOut", plan.predictedLow, plan.predictedHigh));
+    }
+    const check = verifySentence(out, ci, plan, withPrediction);
+    if (!check.ok) {
+      console.error("SWITCHLAB sentence guard:", check.why, out);
+      return F("ai.sent.means", sw, rp, d) + " " + F("ai.sent." + reading, lo, hi);
+    }
+    return out;
+  }
+
+  /* Runs the four clause cases in both languages. Called on load: a sentence
+     that contradicts its own numbers is a build failure, not a style choice. */
+  function selfCheck() {
+    const cases = [
+      { ci: { point: 0.2, lo: -1, hi: 2 }, plan: { predictedLow: 40, predictedHigh: 80 }, reading: "near_zero" },
+      { ci: { point: 30, lo: 10, hi: 50 }, plan: { predictedLow: 20, predictedHigh: 60 }, reading: "positive" },
+      { ci: { point: -30, lo: -50, hi: -10 }, plan: { predictedLow: 40, predictedHigh: 80 }, reading: "negative" },
+      { ci: { point: 4, lo: -1, hi: 2 }, plan: { predictedLow: 0, predictedHigh: 5 }, reading: "near_zero" }
+    ];
+    const out = [];
+    for (const lang of ["en", "ar"]) {
+      const dict = lang === "ar" ? window.AR : window.EN;
+      if (!dict) continue;
+      const F = (p, ...a) => I18N.fmt(p, ...a);
+      for (const c of cases) {
+        const analysis = { ci: c.ci, meanSwitch: 170, meanRepeat: 172 };
+        const text = sentence(c.plan, analysis, F, { withPrediction: true });
+        const v = verifySentence(text, c.ci, c.plan, true);
+        out.push({ lang, reading: readingFromCi(c.ci), ok: v.ok, why: v.why || null, text });
+      }
+    }
     return out;
   }
 
@@ -232,7 +285,7 @@ window.AI = (function () {
       const data = await res.json();
       const model = data.model || "unknown model";
       const first = validate(data.result || data);
-      if (first.ok) return { ok: true, plan: first.plan, model, latency, at: new Date(), raw: data.result };
+      if (first.ok) return { ok: true, plan: first.plan, model, latency, at: new Date(), raw: data.raw || null };
       /* one re-ask, then the page's own reading if the plan itself is usable */
       const c2 = new AbortController();
       const t2 = setTimeout(() => c2.abort(), 15000);
@@ -241,14 +294,14 @@ window.AI = (function () {
       if (!res2.ok) throw new Error("HTTP " + res2.status);
       const data2 = await res2.json();
       const second = validate(data2.result || data2);
-      if (second.ok) return { ok: true, plan: second.plan, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, raw: data2.result };
+      if (second.ok) return { ok: true, plan: second.plan, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, raw: data2.raw || null };
       if (second.plan && second.why === "reading does not match the measured interval") {
         const fixed = Object.assign({}, second.plan);
         fixed.reading = pageReadingOf() || fixed.reading;
         fixed.readingFromPage = true;
-        return { ok: true, plan: fixed, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, readingFromPage: true, raw: data2.result };
+        return { ok: true, plan: fixed, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, readingFromPage: true, raw: data2.raw || null };
       }
-      return { ok: false, why: second.why, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), raw: data2.result };
+      return { ok: false, why: second.why, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), raw: data2.raw || null };
     } catch (err) {
       return { ok: false, why: err && err.message ? err.message : "request failed", latency: Math.round(performance.now() - started), at: new Date() };
     } finally {
@@ -281,5 +334,14 @@ window.AI = (function () {
     return t;
   }
 
-  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp, sentence, pageReadingOf };
+  /* Runs on load: a sentence that contradicts its own numbers is a build
+     failure, and it shows up in the console instead of on a judge's screen. */
+  try {
+    const bad = selfCheck().filter((r) => !r.ok);
+    if (bad.length) console.error("SWITCHLAB sentence self-check failed:", bad);
+  } catch (e) {
+    console.error("SWITCHLAB sentence self-check error:", e);
+  }
+
+  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck };
 })();

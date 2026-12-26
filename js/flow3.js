@@ -52,7 +52,7 @@
         raw: res.raw || null, readingFromPage: !!res.readingFromPage
       };
       S.plan = plan;
-      S.plan.sentence = AI.sentence(plan, S.analysis, F);
+      S.plan.sentence = AI.sentence(plan, S.analysis, F, { withPrediction: false });
       S.committedAt = new Date();
       if (!res.ok) window.App.toast(T("toast.offline"));
       window.App.render();
@@ -71,7 +71,7 @@
 
     /* The check judges the prediction against the block that just ran, so the
        sentence must be rebuilt on that block's numbers, not the baseline's. */
-    S.plan.sentence = AI.sentence(S.plan, S.predictionAnalysis || S.analysis, F);
+    S.plan.sentence = AI.sentence(S.plan, S.predictionAnalysis || S.analysis, F, { withPrediction: true });
     main.innerHTML = payloadView(S.payload) + interpretationView() + checkView();
     const again = document.getElementById("run-again");
     if (again) again.addEventListener("click", () => { window.App.resetSession(); location.hash = "#/start"; if (location.hash === "#/start") window.App.render(); });
@@ -110,7 +110,7 @@
   function interpretationView() {
     const a = S.ai;
     const p = S.plan;
-    const raw = a && a.raw ? JSON.stringify(a.raw, null, 1) : null;
+    const raw = a && a.raw ? String(a.raw) : null;
     return `
         <div class="wrap section" style="padding-block-start:0">
           <div class="card">
