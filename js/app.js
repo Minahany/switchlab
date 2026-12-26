@@ -1,0 +1,222 @@
+/* Router, session state, and the screens that need state. */
+(function () {
+  const T = (p) => I18N.t(p);
+  const F = (p, ...a) => I18N.fmt(p, ...a);
+  const esc = Views.esc;
+  const main = document.getElementById("main");
+  const nav = document.getElementById("nav");
+  const foot = document.getElementById("foot");
+
+  const S = {
+    mapping: null,
+    startedAt: null,
+    practice: [],
+    blocks: [],
+    analysis: null,
+    ai: null,
+    plan: null,
+    prediction: null,
+    check: null,
+    stage: "idle",
+    blockIndex: 0,
+    busy: false,
+    aborted: false
+  };
+  window.SL = S;
+
+  function ensureSession() {
+    if (!S.mapping) {
+      S.mapping = Experiment.makeMapping();
+      S.startedAt = new Date();
+      S.practice = []; S.blocks = []; S.analysis = null; S.ai = null; S.plan = null; S.prediction = null; S.check = null;
+      S.blockIndex = 0; S.stage = "idle";
+    }
+    return S;
+  }
+
+  function resetSession() {
+    S.mapping = null; S.practice = []; S.blocks = []; S.analysis = null;
+    S.ai = null; S.plan = null; S.prediction = null; S.check = null;
+    S.blockIndex = 0; S.stage = "idle"; S.busy = false;
+    ensureSession();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.setAttribute("data-show", "1");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.setAttribute("data-show", "0"), 2600);
+  }
+
+  function setChrome(visible) {
+    nav.hidden = !visible;
+    foot.hidden = !visible;
+  }
+
+  /* ---------------- home mini trial ---------------- */
+  function mountHome() {
+    const run = document.getElementById("ha-run");
+    const hint = document.getElementById("ha-hint");
+    const cue = document.getElementById("ha-cue");
+    const stim = document.getElementById("ha-stim");
+    if (!run) return;
+    const mapping = Experiment.makeMapping();
+    let busy = false;
+
+    function trial() {
+      if (busy) return;
+      busy = true;
+      hint.hidden = true;
+      stim.hidden = true;
+      cue.hidden = true;
+      const useShape = Math.random() < 0.5;
+      const shape = Math.random() < 0.5 ? "circle" : "square";
+      const colour = Math.random() < 0.5 ? "blue" : "orange";
+      const key = useShape ? mapping.shape[shape] : mapping.colour[colour];
+      const fix = document.createElement("div");
+      fix.className = "field__fix";
+      fix.textContent = "+";
+      fix.style.fontSize = "26px";
+      fix.style.color = "var(--field-dim)";
+      document.getElementById("ha-hint").parentElement.appendChild(fix);
+      setTimeout(() => {
+        fix.remove();
+        cue.textContent = useShape ? (I18N.lang === "ar" ? "الشكل" : "SHAPE") : (I18N.lang === "ar" ? "اللون" : "COLOUR");
+        cue.hidden = false;
+        setTimeout(() => {
+          cue.hidden = true;
+          stim.className = "app__stim app__stim--" + shape;
+          stim.style.background = colour === "blue" ? "var(--blue)" : "var(--orange)";
+          stim.hidden = false;
+          const onset = performance.now();
+          let done = false;
+          const finish = (got) => {
+            if (done) return;
+            done = true;
+            document.removeEventListener("keydown", onKey, true);
+            stim.removeEventListener("pointerdown", onTap);
+            const rt = got ? Math.round(performance.now() - onset) : null;
+            stim.hidden = true;
+            cue.hidden = true;
+            hint.hidden = false;
+            hint.innerHTML = `<p style="max-width:30ch;color:var(--field-ink)">${esc(rt ? F("home.appReadout", rt) : T("run.tooSlow"))}</p>
+              <button type="button" id="ha-run2">${esc(T("home.appHint"))}</button>`;
+            busy = false;
+            const again = document.getElementById("ha-run2");
+            if (again) again.addEventListener("click", () => { hint.innerHTML = ""; trial(); });
+          };
+          const onKey = (e) => {
+            const k = e.key ? e.key.toUpperCase() : "";
+            if (k === "F" || k === "J") { e.preventDefault(); finish(true); }
+          };
+          const onTap = () => finish(true);
+          document.addEventListener("keydown", onKey, true);
+          stim.addEventListener("pointerdown", onTap);
+          setTimeout(() => finish(false), 2500);
+        }, 500);
+      }, 500);
+    }
+    run.addEventListener("click", trial);
+  }
+
+  /* ---------------- routes ---------------- */
+  const routes = {};
+
+  routes["/"] = function () {
+    main.innerHTML = Views.home();
+    mountHome();
+  };
+  routes["/start"] = function () {
+    ensureSession();
+    main.innerHTML = Views.start(S.mapping);
+    document.getElementById("begin").addEventListener("click", () => Flow.start(false));
+    document.getElementById("skip-practice").addEventListener("click", () => Flow.start(true));
+  };
+  routes["/why"] = function () { main.innerHTML = Views.why(); revealOnScroll(); };
+  routes["/method"] = function () {
+    main.innerHTML = Views.method();
+    main.querySelectorAll("[data-scroll]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const t = document.getElementById(a.getAttribute("data-scroll"));
+        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  };
+  routes["/about"] = function () { main.innerHTML = Views.about(); };
+  routes["/run"] = function () { Flow.run(); };
+  routes["/result"] = function () { Flow.result(); };
+  routes["/ai"] = function () { Flow.ai(); };
+  routes["/sample"] = function () { Flow.sample(); };
+
+  function currentPath() {
+    const h = location.hash.replace(/^#/, "");
+    if (!h || h === "/") return "/";
+    return h.split("?")[0];
+  }
+
+  function render() {
+    const path = currentPath();
+    const fn = routes[path] || routes["/"];
+    main.classList.remove("view");
+    void main.offsetWidth;
+    main.classList.add("view");
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    setChrome(true);
+    fn();
+    document.querySelectorAll(".nav__links a").forEach((a) => {
+      const active = a.getAttribute("href") === "#" + path || (path === "/" && a.getAttribute("href") === "#/");
+      if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
+  function revealOnScroll() {
+    const items = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window) || !items.length) {
+      items.forEach((i) => i.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "-10% 0px" });
+    items.forEach((i) => io.observe(i));
+  }
+
+  /* ---------------- chrome wiring ---------------- */
+  function wireChrome() {
+    document.querySelectorAll(".pill__btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (S.busy) { toast(T("toast.langLocked")); return; }
+        I18N.setLang(b.getAttribute("data-lang"));
+        syncLangPill();
+        render();
+      });
+    });
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      if (S.busy) { toast(T("toast.themeLocked")); return; }
+      Theme.toggle();
+    });
+    window.addEventListener("hashchange", render);
+    document.addEventListener("sl:lang", syncLangPill);
+  }
+
+  function syncLangPill() {
+    document.querySelectorAll(".pill__btn").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === I18N.lang));
+    });
+  }
+
+  function boot() {
+    I18N.boot();
+    Theme.syncMarks();
+    wireChrome();
+    syncLangPill();
+    render();
+  }
+  if (document.readyState === "complete") boot();
+  else window.addEventListener("load", boot);
+
+  /* exposed for js/flow.js, which owns the run, result and AI screens */
+  window.App = { S, render, toast, setChrome, ensureSession, resetSession, revealOnScroll, syncLangPill };
+})();

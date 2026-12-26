@@ -1,0 +1,237 @@
+/* The AI screens: what it read, what it committed to, and whether it was right. */
+(function () {
+  const T = (p) => I18N.t(p);
+  const F = (p, ...a) => I18N.fmt(p, ...a);
+  const esc = Views.esc;
+  const S = window.App.S;
+  const main = document.getElementById("main");
+  const PRIOR = 80;
+
+  function clock(d) {
+    return d.toLocaleTimeString(I18N.lang === "ar" ? "ar-EG" : "en-GB", { hour12: false });
+  }
+
+  async function ai() {
+    window.App.ensureSession();
+    if (!S.analysis) { location.hash = "#/start"; return; }
+
+    if (!S.analysis.enough) {
+      main.innerHTML = `
+        <div class="view"><div class="wrap section">
+          <div class="eyebrow"><span class="label">${esc(T("ai.eyebrow"))}</span></div>
+          <h1 class="h1">${esc(T("common.notEnough"))}</h1>
+          <p class="lead mt16" style="max-width:52ch">${esc(T("result.ciLine", Math.round(S.analysis.ci ? S.analysis.ci.lo : 0), Math.round(S.analysis.ci ? S.analysis.ci.hi : 0), true))}</p>
+          <div class="btn-row mt32"><a class="btn" href="#/result">${esc(T("common.back"))}</a><a class="btn btn--primary" href="#/">${esc(T("common.again"))}</a></div>
+        </div></div>`;
+      return;
+    }
+
+    if (!S.ai) {
+      const payload = AI.payloadFrom(S.analysis, S);
+      S.payload = payload;
+      main.innerHTML = payloadView(payload) + `
+        <div class="wrap section" style="padding-block-start:0">
+          <div class="card"><div class="card__body">
+            <div class="label">${esc(T("ai.interpTitle"))}</div>
+            <p class="mt16 mono small" id="ai-wait">${esc(T("common.loading"))}…</p>
+          </div></div>
+        </div>`;
+      const res = await AI.ask(payload);
+      const plan = res.ok ? Object.assign({ source: "ai" }, res.plan) : AI.rulePlan(S.analysis);
+      S.ai = {
+        payload, model: res.ok ? (res.model || "cloudflare workers ai") : "no model",
+        latency: res.latency, at: res.at || new Date(),
+        ok: !!res.ok, why: res.why || null, retried: !!res.retried
+      };
+      S.plan = plan;
+      S.committedAt = new Date();
+      if (!res.ok) window.App.toast(T("toast.offline"));
+      window.App.render();
+      return;
+    }
+
+    if (!S.prediction) {
+      main.innerHTML = payloadView(S.payload) + interpretationView() + sealedView();
+      document.getElementById("run-block").addEventListener("click", () => {
+        S.stage = "prediction";
+        location.hash = "#/run";
+        if (location.hash === "#/run") window.App.render();
+      });
+      return;
+    }
+
+    main.innerHTML = payloadView(S.payload) + interpretationView() + checkView();
+    const again = document.getElementById("run-again");
+    if (again) again.addEventListener("click", () => { window.App.resetSession(); location.hash = "#/start"; if (location.hash === "#/start") window.App.render(); });
+    const c = document.getElementById("ex-csv2");
+    if (c) c.addEventListener("click", window.Flow.exportCSV);
+    const j = document.getElementById("ex-json2");
+    if (j) j.addEventListener("click", window.Flow.exportJSON);
+    const s = document.getElementById("share2");
+    if (s) s.addEventListener("click", window.Flow.shareCard);
+  }
+
+  function payloadView(payload) {
+    return `
+      <div class="view">
+        <div class="wrap section" style="padding-block-end:24px">
+          <div class="eyebrow"><span class="label">${esc(T("ai.eyebrow"))}</span></div>
+          <h1 class="h1">${esc(T("ai.titleRead"))}</h1>
+          <p class="lead mt16" style="max-width:54ch">${esc(T("ai.leadRead"))}</p>
+          <div class="two mt32">
+            <div>
+              <div class="label">${esc(T("ai.payload"))}</div>
+              <pre class="json mt16">${esc(JSON.stringify(payload, null, 2))}</pre>
+            </div>
+            <div>
+              <div class="label">${esc(T("ai.notSent"))}</div>
+              <div class="kv mt16">
+                <span>${esc(T("start.honesty")[4][0])}</span>
+              </div>
+              <p class="small muted mt16">${esc(T("start.honesty")[4][1])}</p>
+              <p class="small muted mt16">${esc(T("ai.guardNote"))}</p>
+            </div>
+          </div>
+        </div>`;
+  }
+
+  function interpretationView() {
+    const a = S.ai;
+    return `
+        <div class="wrap section" style="padding-block-start:0">
+          <div class="card">
+            <div class="card__head">
+              <span class="label">${esc(T("ai.interpTitle"))}</span>
+              <span class="chip">${esc(a.ok ? T("ai.aiChip") : T("ai.fallbackChip"))}</span>
+            </div>
+            <div class="card__body">
+              ${S.plan.interpretation
+                ? `<p class="interpretation">${esc(S.plan.interpretation)}</p>`
+                : `<p class="interpretation muted">${esc(T("ai.fallbackChip"))} — ${esc(S.plan.reason)}</p>`}
+              <div class="kv mt16">
+                <span class="mono">${esc(F("ai.modelLine", a.model, clock(a.at), a.latency))}</span>
+                ${a.retried ? `<span class="mono">re-asked once</span>` : ""}
+                ${a.why ? `<span class="mono">${esc(a.why)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+        </div>`;
+  }
+
+  function sealedView() {
+    const p = S.plan;
+    const base = S.analysis.ci ? Math.round(S.analysis.ci.point) : 0;
+    return `
+        <div class="wrap section" style="padding-block-start:0">
+          <div class="two">
+            <div class="card card--sealed">
+              <div class="card__head">
+                <span class="label">${esc(T("ai.predictTitle"))}</span>
+                <span class="chip">${esc(T("ai.sealedTitle"))}</span>
+              </div>
+              <div class="card__body">
+                <div class="h3">${esc(F("ai.predicted", p.predictedLow, p.predictedHigh))}</div>
+                <p class="mt16">${esc(T("ai.sealedBody"))}</p>
+                <div class="specs mt24">
+                  <div class="specs__row"><span class="specs__k">${esc(T("ai.planTitle"))}</span><span class="specs__v">${esc(F("ai.conditionName." + p.condition))}</span></div>
+                  <div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>
+                  <div class="specs__row"><span class="specs__k">${esc(T("ai.persistence"))}</span><span class="specs__v mono">${base} ${esc(T("common.ms"))}</span></div>
+                  <div class="specs__row"><span class="specs__k">${esc(T("ai.prior"))}</span><span class="specs__v mono">${PRIOR} ${esc(T("common.ms"))}</span></div>
+                </div>
+                <p class="small muted mt16">${esc(F("ai.committed", clock(S.committedAt)))}</p>
+              </div>
+              <div class="card__foot">
+                <span class="lock">⌾ ${esc(T("ai.committed", clock(S.committedAt)))}</span>
+                <button class="btn btn--primary" id="run-block">${esc(T("ai.sealedBtn"))}</button>
+              </div>
+            </div>
+            <div>
+              <div class="label">${esc(T("ai.baselines"))}</div>
+              <div class="bars mt16">
+                <div class="bar"><span class="bar__name">${esc(T("ai.persistence"))}</span><span class="bar__val">${base} ${esc(T("common.ms"))}</span>
+                  <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (Math.abs(base) / 400) * 100)}%"></span></span></div>
+                <div class="bar"><span class="bar__name">${esc(T("ai.prior"))}</span><span class="bar__val">${PRIOR} ${esc(T("common.ms"))}</span>
+                  <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (PRIOR / 400) * 100)}%"></span></span></div>
+                <div class="bar"><span class="bar__name">${esc(T("ai.predictTitle"))}</span><span class="bar__val">${p.predictedLow}–${p.predictedHigh} ${esc(T("common.ms"))}</span>
+                  <span class="bar__track"><span class="bar__band" style="inset-inline-start:${Math.min(100, (p.predictedLow / 400) * 100)}%;width:${Math.max(1, ((p.predictedHigh - p.predictedLow) / 400) * 100)}%"></span></span></div>
+              </div>
+              <div class="axis"><span>0</span><span>400 ${esc(T("common.ms"))}</span></div>
+              <p class="small muted mt24">${esc(T("ai.checkNote"))}</p>
+            </div>
+          </div>
+        </div>`;
+  }
+
+  function checkView() {
+    const actual = S.predictionAnalysis.ci;
+    const p = S.plan;
+    const base = S.analysis.ci ? S.analysis.ci.point : 0;
+    const aiPoint = (p.predictedLow + p.predictedHigh) / 2;
+    const v = actual ? AI.verdict(actual.point, p) : "wrong";
+    const verdictText = v === "in" ? T("ai.verdictIn") : v === "same" ? T("ai.verdictSame") : T("ai.verdictWrong");
+    const chipClass = v === "in" ? "chip chip--ok" : v === "same" ? "chip" : "chip chip--warn";
+
+    if (!S.tallyAdded && actual) {
+      S.tallyAdded = true;
+      S.tally = AI.addTally(aiPoint - actual.point, base - actual.point);
+    }
+    const tally = S.tally || AI.readTally();
+    const err = (x) => (actual ? Math.round(Math.abs(x - actual.point)) : null);
+    const maxVal = Math.max(1, ...(actual ? [Math.abs(actual.hi), Math.abs(actual.lo), p.predictedHigh, Math.abs(base), PRIOR] : [100]), 100);
+
+    return `
+        <div class="wrap section" style="padding-block-start:0">
+          <div class="eyebrow"><span class="label">${esc(T("ai.checkTitle"))}</span></div>
+          <div class="card">
+            <div class="card__head">
+              <span class="label">${esc(T("ai.checkTitle"))}</span>
+              <span class="${chipClass}">${esc(verdictText)}</span>
+            </div>
+            <div class="card__body">
+              <div class="bars">
+                <div class="bar"><span class="bar__name">${esc(T("ai.predictTitle"))}</span><span class="bar__val">${p.predictedLow}–${p.predictedHigh} ${esc(T("common.ms"))}</span>
+                  <span class="bar__track"><span class="bar__band" style="inset-inline-start:${Math.max(0, (p.predictedLow / maxVal) * 100)}%;width:${Math.max(1, ((p.predictedHigh - p.predictedLow) / maxVal) * 100)}%"></span></span></div>
+                <div class="bar"><span class="bar__name">${esc(T("ai.persistence"))}</span><span class="bar__val">${Math.round(base)} ${esc(T("common.ms"))}</span>
+                  <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (Math.abs(base) / maxVal) * 100)}%"></span></span></div>
+                <div class="bar"><span class="bar__name">${esc(T("ai.prior"))}</span><span class="bar__val">${PRIOR} ${esc(T("common.ms"))}</span>
+                  <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (PRIOR / maxVal) * 100)}%"></span></span></div>
+                ${actual ? `<div class="bar"><span class="bar__name">${esc(T("ai.actual"))}</span><span class="bar__val">${Math.round(actual.point)} ${esc(T("common.ms"))}</span>
+                  <span class="bar__track"><span class="bar__band" style="background:var(--accent-soft);inset-inline-start:${Math.max(0, (actual.lo / maxVal) * 100)}%;width:${Math.max(1, ((actual.hi - actual.lo) / maxVal) * 100)}%"></span>
+                  <span class="bar__fill bar__fill--accent" style="width:${Math.min(100, (Math.abs(actual.point) / maxVal) * 100)}%"></span></span></div>` : ""}
+              </div>
+              <div class="axis"><span>0</span><span>${maxVal} ${esc(T("common.ms"))}</span></div>
+              <table class="data mt32">
+                <tbody>
+                  <tr><td>${esc(T("ai.errorAI"))}</td><td class="n">${err(aiPoint)} ${esc(T("common.ms"))}</td></tr>
+                  <tr><td>${esc(T("ai.errorPersistence"))}</td><td class="n">${err(base)} ${esc(T("common.ms"))}</td></tr>
+                  <tr><td>${esc(T("ai.errorPrior"))}</td><td class="n">${err(PRIOR)} ${esc(T("common.ms"))}</td></tr>
+                </tbody>
+              </table>
+              <p class="small muted mt16">${esc(T("ai.checkNote"))}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="wrap section" style="padding-block-start:0">
+          <hr class="rule">
+          <div class="two mt32">
+            <div>
+              <div class="label">${esc(T("result.tallyTitle"))}</div>
+              <p class="mt16">${tally.n ? esc(F("result.tally", tally.n, Math.round(tally.aiSum / tally.n), Math.round(tally.persistSum / tally.n))) : esc(T("result.tallyNone"))}</p>
+              <p class="small muted mt16">${esc(T("result.prereg"))}</p>
+            </div>
+            <div>
+              <div class="btn-row">
+                <button class="btn btn--sm" id="ex-csv2">${esc(T("result.exportCsv"))}</button>
+                <button class="btn btn--sm" id="ex-json2">${esc(T("result.exportJson"))}</button>
+                <button class="btn btn--sm" id="share2">${esc(T("result.share"))}</button>
+                <button class="btn btn--primary btn--sm" id="run-again">${esc(T("common.again"))}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  window.Flow.ai = ai;
+})();

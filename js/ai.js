@@ -1,0 +1,173 @@
+/* The AI layer. One request out, structured JSON in, validated and clamped here.
+   The key never reaches this page: it lives in a Cloudflare Worker. */
+window.AI = (function () {
+  const WORKER_URL = "https://switchlab-ai.minahany.workers.dev";
+
+  const CONDITIONS = ["cue200", "cue1000", "switch75", "switch25"];
+
+  const SYSTEM_PROMPT = [
+    "You are the planning component of a task-switching experiment.",
+    "You receive measured summary statistics from one participant, as JSON.",
+    "Reply with JSON only, no prose outside it, in this exact shape:",
+    '{"interpretation":"<=80 words","condition":"cue200|cue1000|switch75|switch25","reason":"<=25 words","predictedLow":number,"predictedHigh":number}',
+    "The interpretation describes the measured numbers, not the person.",
+    "Never mention diagnosis, disorders, intelligence, ability, brain structure, ADHD or impairment.",
+    "Pick the condition whose literature-backed effect best tests this participant's switch cost:",
+    "cue200 = shorter preparation, expected larger cost; cue1000 = longer preparation, expected smaller cost;",
+    "switch75 = more switching, harder; switch25 = less switching, easier.",
+    "predictedLow and predictedHigh are a plausible switch cost for the block you chose, in milliseconds, predictedLow < predictedHigh, both within 0 and 600."
+  ].join(" ");
+
+  function payloadFrom(analysis, session) {
+    return {
+      v: 1,
+      experiment: "task-switching, cue on every trial",
+      blocks: { baseline: 3, trialsPerBlock: 24, cueMs: 500, maxResponseMs: 2500 },
+      counts: {
+        presented: analysis.counts.presented,
+        correct: analysis.counts.correct,
+        wrong: analysis.counts.wrong,
+        noAnswer: analysis.counts.miss,
+        droppedFast: analysis.counts.fast,
+        droppedSlow: analysis.counts.slow,
+        droppedFirst: analysis.counts.first,
+        droppedAfterError: analysis.counts.afterError,
+        usedSwitch: analysis.switchRT.length,
+        usedRepeat: analysis.repeatRT.length
+      },
+      rts: {
+        switch: { mean: round1(analysis.meanSwitch), sd: round1(analysis.sdSwitch), n: analysis.switchRT.length },
+        repeat: { mean: round1(analysis.meanRepeat), sd: round1(analysis.sdRepeat), n: analysis.repeatRT.length }
+      },
+      accuracy: {
+        overall: round3(analysis.accuracy),
+        switch: round3(analysis.accuracySwitch),
+        repeat: round3(analysis.accuracyRepeat)
+      },
+      switchCost: analysis.ci
+        ? { point: Math.round(analysis.ci.point), ciLow: Math.round(analysis.ci.lo), ciHigh: Math.round(analysis.ci.hi), method: "percentile bootstrap, 1000 resamples" }
+        : null,
+      condition: { cueMs: 500, switchRate: 0.5 }
+    };
+  }
+
+  function round1(x) { return x == null ? null : Math.round(x * 10) / 10; }
+  function round3(x) { return x == null ? null : Math.round(x * 1000) / 1000; }
+
+  const BANNED = /(adhd|diagnos|disorder|intellig|brain|impaired|impairment|iq\b|dyslex|autis|deficit|smart|stupid|talent|gifted|تشخيص|اضطراب|ذكاء|دماغ|إعاق|توحد|فرط الحركة|ضعف القدر)/i;
+
+  function validate(raw) {
+    if (!raw || typeof raw !== "object") return { ok: false, why: "not an object" };
+    const text = String(raw.interpretation || "").trim();
+    const reason = String(raw.reason || "").trim();
+    const condition = String(raw.condition || "").trim();
+    if (!text) return { ok: false, why: "empty interpretation" };
+    if (BANNED.test(text) || BANNED.test(reason)) return { ok: false, why: "diagnosis language" };
+    if (!CONDITIONS.includes(condition)) return { ok: false, why: "condition not in menu" };
+    let lo = Number(raw.predictedLow), hi = Number(raw.predictedHigh);
+    if (!isFinite(lo) || !isFinite(hi)) return { ok: false, why: "interval not numeric" };
+    if (lo > hi) [lo, hi] = [hi, lo];
+    lo = clamp(lo, 0, 600); hi = clamp(hi, 0, 600);
+    if (hi - lo < 5) hi = Math.min(600, lo + 5);
+    return {
+      ok: true,
+      plan: {
+        interpretation: text.split(/\s+/).slice(0, 90).join(" "),
+        reason: reason.split(/\s+/).slice(0, 30).join(" "),
+        condition,
+        predictedLow: Math.round(lo),
+        predictedHigh: Math.round(hi)
+      }
+    };
+  }
+
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+
+  /* Rule-based plan, used when the Worker is slow, down, or returns junk.
+     It is always labelled on the page. */
+  function rulePlan(analysis) {
+    const cost = analysis.ci ? analysis.ci.point : 0;
+    const acc = analysis.accuracy || 1;
+    let condition, reason, lo, hi;
+    if (acc < 0.8) {
+      condition = "cue1000";
+      reason = "accuracy under 80%, so the easier preparation condition gives cleaner trials.";
+      lo = 40; hi = 110;
+    } else if (cost > 120) {
+      condition = "cue1000";
+      reason = "measured cost is large, so a longer preparation time tests whether it falls.";
+      lo = Math.round(cost * 0.55); hi = Math.round(cost * 1.05);
+    } else if (cost < 40) {
+      condition = "cue200";
+      reason = "measured cost is small, so a shorter preparation time tests whether it grows.";
+      lo = Math.round(Math.max(10, cost * 0.9)); hi = Math.round(cost * 2 + 40);
+    } else {
+      condition = "switch75";
+      reason = "measured cost is mid-range, so a higher switch rate tests whether it holds.";
+      lo = Math.round(cost * 0.85); hi = Math.round(cost * 1.5 + 10);
+    }
+    lo = clamp(lo, 0, 600); hi = clamp(hi, lo + 5, 600);
+    return {
+      interpretation: null, reason, condition,
+      predictedLow: lo, predictedHigh: hi, source: "rule"
+    };
+  }
+
+  async function ask(payload) {
+    const started = performance.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ promptVersion: 1, system: SYSTEM_PROMPT, payload }),
+        signal: controller.signal
+      });
+      const latency = Math.round(performance.now() - started);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const model = data.model || "unknown model";
+      const first = validate(data.result || data);
+      if (first.ok) return { ok: true, plan: first.plan, model, latency, at: new Date() };
+      /* one re-ask, then fall back */
+      const res2 = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ promptVersion: 1, system: SYSTEM_PROMPT + " Your previous reply broke a rule (" + first.why + "). Reply with JSON only and no diagnosis or ability language.", payload })
+      });
+      if (!res2.ok) throw new Error("HTTP " + res2.status);
+      const data2 = await res2.json();
+      const second = validate(data2.result || data2);
+      if (second.ok) return { ok: true, plan: second.plan, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true };
+      return { ok: false, why: second.why, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date() };
+    } catch (err) {
+      return { ok: false, why: err && err.message ? err.message : "request failed", latency: Math.round(performance.now() - started), at: new Date() };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /* Verdict from three pre-written outcomes. */
+  function verdict(actualPoint, plan) {
+    if (plan.predictedLow <= actualPoint && actualPoint <= plan.predictedHigh) return "in";
+    const sameDirection = (plan.predictedHigh > 0 && actualPoint > 0) || (plan.predictedHigh < 0 && actualPoint < 0);
+    return sameDirection ? "same" : "wrong";
+  }
+
+  /* Running tally across sessions on this device. */
+  function readTally() {
+    try {
+      const raw = localStorage.getItem("sl.tally");
+      return raw ? JSON.parse(raw) : { n: 0, aiSum: 0, persistSum: 0 };
+    } catch (e) { return { n: 0, aiSum: 0, persistSum: 0 }; }
+  }
+  function addTally(aiErr, persistErr) {
+    const t = readTally();
+    t.n += 1; t.aiSum += Math.abs(aiErr); t.persistSum += Math.abs(persistErr);
+    try { localStorage.setItem("sl.tally", JSON.stringify(t)); } catch (e) {}
+    return t;
+  }
+
+  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp };
+})();

@@ -1,0 +1,323 @@
+/* The experiment: trial generation, timing, and the exclusion pipeline.
+   Timings come from performance.now() on requestAnimationFrame, and the
+   actual stimulus onset is logged on every trial. */
+window.Experiment = (function () {
+  const TIMING = { fix: 500, cue: 500, max: 2500, blank: 350, feedback: 650, tooSlow: 120 };
+  const SHAPES = ["circle", "square"];
+  const COLOURS = ["blue", "orange"];
+  const COMBOS = [
+    { shape: "circle", colour: "blue" },
+    { shape: "circle", colour: "orange" },
+    { shape: "square", colour: "blue" },
+    { shape: "square", colour: "orange" }
+  ];
+
+  let aborted = false;
+  let responseHandler = null;
+
+  /* Key mapping: randomised once per session, then fixed.
+     shape -> which key answers "circle"; colour -> which key answers "blue". */
+  function makeMapping() {
+    const flip = () => (Math.random() < 0.5 ? { a: "F", b: "J" } : { a: "J", b: "F" });
+    const s = flip(), c = flip();
+    return { shape: { circle: s.a, square: s.b }, colour: { blue: c.a, orange: c.b } };
+  }
+
+  function keyFor(mapping, cue, stim) {
+    return cue === "shape" ? mapping.shape[stim.shape] : mapping.colour[stim.colour];
+  }
+
+  function congruent(mapping, stim) {
+    return mapping.shape[stim.shape] === mapping.colour[stim.colour];
+  }
+
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* A sequence of cue types with exactly `switches` changes and no run of
+     one transition type longer than 3. */
+  function cueSequence(n, switches) {
+    const repeats = n - 1 - switches;
+    let events = [];
+    for (let i = 0; i < switches; i++) events.push("S");
+    for (let i = 0; i < repeats; i++) events.push("R");
+    let guard = 0;
+    do {
+      events = shuffle(events);
+      guard++;
+    } while (guard < 200 && hasLongRun(events, 3));
+    const cues = [Math.random() < 0.5 ? "shape" : "colour"];
+    for (const e of events) {
+      const prev = cues[cues.length - 1];
+      cues.push(e === "S" ? (prev === "shape" ? "colour" : "shape") : prev);
+    }
+    return cues;
+  }
+
+  function hasLongRun(events, max) {
+    let run = 1;
+    for (let i = 1; i < events.length; i++) {
+      run = events[i] === events[i - 1] ? run + 1 : 1;
+      if (run > max) return true;
+    }
+    return false;
+  }
+
+  /* A block: `n` presented trials. The first is unclassified (no predecessor).
+     Stimulus combinations are balanced within each condition, which also
+     balances congruency: exactly 2 of the 4 combinations are congruent. */
+  function buildBlock({ n, switchRate = 0.5, mapping, blockIndex = 0 }) {
+    const switches = Math.round((n - 1) * switchRate);
+    const cues = cueSequence(n, switches);
+    const classified = cues.length - 1;
+    const nSwitch = cues.slice(1).filter((c, i) => c !== cues[i]).length;
+    const nRepeat = classified - nSwitch;
+
+    const stimFor = (count) => {
+      const out = [];
+      const perCombo = Math.floor(count / 4);
+      for (let i = 0; i < perCombo; i++) for (const c of COMBOS) out.push(c);
+      let rest = count - out.length;
+      const extras = shuffle(COMBOS);
+      for (let i = 0; i < rest; i++) out.push(extras[i]);
+      return shuffle(out);
+    };
+
+    const switchStims = stimFor(nSwitch);
+    const repeatStims = stimFor(nRepeat);
+
+    const trials = [];
+    let si = 0, ri = 0;
+    for (let i = 0; i < n; i++) {
+      const cue = cues[i];
+      const prevCue = i === 0 ? null : cues[i - 1];
+      const condition = i === 0 ? "initial" : cue === prevCue ? "repeat" : "switch";
+      const stim = condition === "switch" ? switchStims[si++] : condition === "repeat" ? repeatStims[ri++] : COMBOS[(Math.random() * 4) | 0];
+      trials.push({
+        blockIndex, index: i + 1, cue, prevCue, condition,
+        shape: stim.shape, colour: stim.colour,
+        congruent: congruent(mapping, stim),
+        correctKey: keyFor(mapping, cue, stim),
+        response: null, correct: null, rt: null,
+        onset: null, cueOnset: null, fixOnset: null, blankOnset: null,
+        tooSlow: false, drop: null
+      });
+    }
+    return trials;
+  }
+
+  /* ---- rendering ---- */
+  const el = {};
+  function cache() {
+    el.field = document.getElementById("field");
+    el.fix = document.getElementById("field-fix");
+    el.cue = document.getElementById("field-cue");
+    el.stim = document.getElementById("field-stim");
+    el.note = document.getElementById("field-note");
+    el.progText = document.getElementById("field-progress");
+    el.params = document.getElementById("field-params");
+    el.legend = document.getElementById("field-legend");
+    el.stage = document.getElementById("field-stage");
+    if (!el.field.querySelector(".field__progress")) {
+      const bar = document.createElement("div");
+      bar.className = "field__progress";
+      bar.innerHTML = "<i></i>";
+      el.field.appendChild(bar);
+      el.progBar = bar.querySelector("i");
+    } else {
+      el.progBar = el.field.querySelector(".field__progress i");
+    }
+  }
+
+  function wait(ms) {
+    return new Promise((res) => setTimeout(res, ms));
+  }
+
+  function paintStim(trial) {
+    el.stim.className = "field__stim field__stim--" + trial.shape;
+    el.stim.style.background = trial.colour === "blue" ? "var(--blue)" : "var(--orange)";
+    el.stim.hidden = false;
+  }
+
+  function clearStage() {
+    el.fix.hidden = true;
+    el.cue.hidden = true;
+    el.stim.hidden = true;
+  }
+
+  function note(text, isError) {
+    if (!text) { el.note.hidden = true; return; }
+    el.note.textContent = text;
+    el.note.className = "field__note" + (isError ? " field__note--err" : "");
+    el.note.hidden = false;
+  }
+
+  /* Wait for a response or the deadline. Resolves with {key, at} or null. */
+  function awaitResponse(deadlineMs) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (val) => {
+        if (done) return;
+        done = true;
+        responseHandler = null;
+        document.removeEventListener("keydown", onKey, true);
+        el.legend.querySelectorAll(".key").forEach((b) => b.removeEventListener("pointerdown", onTap));
+        resolve(val);
+      };
+      const onKey = (e) => {
+        if (e.repeat) return;
+        const k = e.key ? e.key.toUpperCase() : "";
+        if (k === "F" || k === "J") {
+          e.preventDefault();
+          finish({ key: k, at: performance.now() });
+        } else if (k === "ESCAPE") {
+          e.preventDefault();
+          aborted = true;
+          finish(null);
+        }
+      };
+      const onTap = (e) => {
+        const k = e.currentTarget.getAttribute("data-key");
+        e.preventDefault();
+        finish({ key: k, at: performance.now() });
+      };
+      responseHandler = finish;
+      document.addEventListener("keydown", onKey, true);
+      el.legend.querySelectorAll(".key").forEach((b) => b.addEventListener("pointerdown", onTap));
+      setTimeout(() => finish(null), deadlineMs);
+    });
+  }
+
+  /* Play one trial. Returns the trial object, mutated with what happened. */
+  async function playTrial(trial, opts) {
+    if (trial.index > 1 || opts.blankFirst) {
+      el.blankOnset = performance.now();
+      clearStage();
+      await wait(TIMING.blank);
+      if (aborted) return trial;
+    }
+    /* fixation */
+    clearStage();
+    note("");
+    el.fix.hidden = false;
+    trial.fixOnset = performance.now();
+    await wait(TIMING.fix);
+    if (aborted) return trial;
+    /* cue */
+    el.fix.hidden = true;
+    el.cue.textContent = opts.cueLabel[trial.cue];
+    el.cue.hidden = false;
+    trial.cueOnset = performance.now();
+    await wait(opts.cueMs || TIMING.cue);
+    if (aborted) return trial;
+    /* stimulus: onset recorded on the frame that paints it */
+    el.cue.hidden = true;
+    await new Promise((res) => requestAnimationFrame(() => {
+      paintStim(trial);
+      trial.onset = performance.now();
+      res();
+    }));
+    const resp = await awaitResponse(TIMING.max);
+    if (aborted) return trial;
+    trial.response = resp ? resp.key : null;
+    trial.rt = resp ? resp.at - trial.onset : null;
+    trial.correct = resp ? resp.key === trial.correctKey : false;
+    trial.tooSlow = !resp;
+    clearStage();
+    if (opts.practice) {
+      note(resp ? (trial.correct ? opts.feedbackCorrect : opts.feedbackWrong) : opts.feedbackSlow, !trial.correct);
+      await wait(TIMING.feedback);
+      if (aborted) return trial;
+      note("");
+    } else if (!resp) {
+      note(opts.feedbackSlow, true);
+      await wait(TIMING.tooSlow);
+      note("");
+    }
+    return trial;
+  }
+
+  async function runBlock(trials, opts) {
+    aborted = false;
+    if (!el.field) cache();
+    const total = trials.length;
+    el.field.hidden = false;
+    document.body.style.overflow = "hidden";
+    for (const trial of trials) {
+      if (aborted) break;
+      const done = trials.indexOf(trial);
+      if (opts.onProgress) opts.onProgress(done, total, trial);
+      el.progText.textContent = `${opts.label} · ${Math.min(done + 1, total)} / ${total}`;
+      if (el.params) el.params.textContent = opts.paramsLabel || "";
+      if (el.progBar) el.progBar.style.width = `${(done / total) * 100}%`;
+      await playTrial(trial, opts);
+    }
+    clearStage();
+    note("");
+    el.field.hidden = true;
+    document.body.style.overflow = "";
+    return { trials, aborted };
+  }
+
+  function abort() {
+    aborted = true;
+    if (responseHandler) responseHandler(null);
+  }
+
+  /* ---- exclusion pipeline ---- */
+  const FAST = 150, SLOW = 2000;
+  function analyse(trials) {
+    const counts = { presented: trials.length, correct: 0, wrong: 0, miss: 0, fast: 0, slow: 0, first: 0, afterError: 0 };
+    const usable = [];
+    let prevError = false;
+    for (const t of trials) {
+      t.drop = null;
+      if (t.condition === "initial") t.drop = "first";
+      else if (t.response == null) t.drop = "miss";
+      else if (!t.correct) t.drop = "wrong";
+      else if (t.rt < FAST) t.drop = "fast";
+      else if (t.rt > SLOW) t.drop = "slow";
+      else if (prevError) t.drop = "afterError";
+      if (t.response != null && t.correct) counts.correct++;
+      if (t.response != null && !t.correct) counts.wrong++;
+      if (t.response == null) counts.miss++;
+      if (t.drop) counts[t.drop] = (counts[t.drop] || 0) + 1;
+      else usable.push(t);
+      prevError = !t.correct;
+    }
+    const sw = usable.filter((t) => t.condition === "switch").map((t) => t.rt);
+    const rp = usable.filter((t) => t.condition === "repeat").map((t) => t.rt);
+    const ci = Stats.bootstrapDiff(sw, rp, 1000);
+    const all = trials.filter((t) => t.condition !== "initial");
+    const accSw = accOf(trials.filter((t) => t.condition === "switch"));
+    const accRp = accOf(trials.filter((t) => t.condition === "repeat"));
+    return {
+      counts,
+      usableCount: usable.length,
+      usable,
+      switchRT: sw, repeatRT: rp,
+      meanSwitch: Stats.mean(sw), meanRepeat: Stats.mean(rp),
+      sdSwitch: Stats.sd(sw), sdRepeat: Stats.sd(rp),
+      ci,
+      accuracy: accOf(all), accuracySwitch: accSw, accuracyRepeat: accRp,
+      accuracyCost: accSw != null && accRp != null ? accSw - accRp : null,
+      speedAccuracyFlag: ci && ci.point > 0 && accSw != null && accRp != null && accSw < accRp,
+      lowAccuracy: (accSw != null && accSw < 0.8) || (accRp != null && accRp < 0.8),
+      enough: sw.length >= 15 && rp.length >= 15
+    };
+  }
+
+  function accOf(trials) {
+    const answered = trials.filter((t) => t.response != null || t.response === null);
+    if (!answered.length) return null;
+    return trials.filter((t) => t.correct).length / trials.length;
+  }
+
+  return { TIMING, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS };
+})();

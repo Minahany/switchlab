@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SWITCHLAB — a task-switching experiment with AI inside the loop</title>
+<meta name="description" content="A five-minute task-switching experiment in your browser. You get a switch cost with a 95% confidence interval; an AI reads the numbers, commits to a prediction, then gets scored.">
+<meta name="theme-color" content="#F7F5F1">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/mark-180.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#/" aria-label="SWITCHLAB">
+    <img class="brand__mark" src="img/mark.svg" alt="" width="34" height="34" data-mark>
+    <span class="brand__word">SWITCHLAB</span>
+  </a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="#/start" data-i18n="nav.experiment">Experiment</a>
+    <a href="#/why" data-i18n="nav.why">Why it matters</a>
+    <a href="#/method" data-i18n="nav.method">Method</a>
+    <a href="#/about" data-i18n="nav.about">About</a>
+  </nav>
+  <div class="nav__tools">
+    <div class="pill" role="group" aria-label="Language">
+      <button type="button" class="pill__btn" data-lang="en" aria-pressed="true">EN</button>
+      <span class="pill__sep" aria-hidden="true"></span>
+      <button type="button" class="pill__btn" data-lang="ar" aria-pressed="false">ع</button>
+    </div>
+    <button type="button" class="theme" id="theme-toggle" aria-label="Theme">
+      <span data-i18n="nav.theme">Theme</span>
+      <span class="theme__dot" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot" id="foot">
+  <div class="foot__inner">
+    <div class="foot__col">
+      <div class="brand brand--sm">
+        <img class="brand__mark" src="img/mark.svg" alt="" width="26" height="26" data-mark>
+        <span class="brand__word">SWITCHLAB</span>
+      </div>
+      <p class="foot__note" data-i18n="foot.note">A task-switching experiment. Behavioural data, not brain imaging. Not a diagnosis.</p>
+    </div>
+    <div class="foot__col">
+      <h2 class="label" data-i18n="foot.read">Read</h2>
+      <a href="#/method" data-i18n="nav.method">Method</a>
+      <a href="#/why" data-i18n="nav.why">Why it matters</a>
+      <a href="#/about" data-i18n="nav.about">About</a>
+    </div>
+    <div class="foot__col">
+      <h2 class="label" data-i18n="foot.open">Open</h2>
+      <a href="https://github.com/Minahany/switchlab" rel="noopener">Source</a>
+      <a href="https://github.com/Minahany/switchlab#readme" rel="noopener" data-i18n="foot.readme">README</a>
+      <a href="#/method" data-i18n="foot.citations">Citations</a>
+    </div>
+  </div>
+  <div class="foot__base">
+    <span data-i18n="foot.credit">Designed and developed by Mina Hany, founder and developer, with help from AI tools.</span>
+    <span data-i18n="foot.demo">A demo of the method, not a product.</span>
+  </div>
+</footer>
+
+<!-- apparatus: takes over the screen during measurement -->
+<div class="field" id="field" hidden aria-live="off">
+  <div class="field__top">
+    <span class="mono" id="field-progress"></span>
+    <span class="mono" id="field-params"></span>
+  </div>
+  <div class="field__stage" id="field-stage">
+    <div class="field__fix" id="field-fix" hidden>+</div>
+    <div class="field__cue" id="field-cue" hidden></div>
+    <div class="field__stim" id="field-stim" hidden></div>
+    <div class="field__note" id="field-note" hidden></div>
+  </div>
+  <div class="field__legend" id="field-legend">
+    <button type="button" class="key" data-key="F"><kbd>F</kbd><span id="legend-f"></span></button>
+    <button type="button" class="key" data-key="J"><kbd>J</kbd><span id="legend-j"></span></button>
+  </div>
+</div>
+
+<!-- block break -->
+<div class="break" id="break" hidden>
+  <div class="break__inner">
+    <div class="label" id="break-label"></div>
+    <h1 class="break__title" id="break-title"></h1>
+    <p class="lead" id="break-lead"></p>
+    <div class="break__count mono" id="break-count"></div>
+    <button type="button" class="btn btn--primary" id="break-go"></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/i18n.en.js"></script>
+  <script src="js/i18n.ar.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/experiment.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/flow.js"></script>
+  <script src="js/flow2.js"></script>
+  <script src="js/flow3.js"></script>
+  <script src="js/flow4.js"></script>
+</body>
+</html>
