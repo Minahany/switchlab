@@ -48,7 +48,7 @@
        two key buttons. If it would land on them, lift it above that row so a
        tap on F or J is never covered. Desktop is left where it is. */
     el.style.insetBlockEnd = "";
-    const bar = document.querySelector(".field__legend") || document.querySelector(".key");
+    const bar = window.innerWidth < 720 ? (document.querySelector(".field__legend") || document.querySelector(".key")) : null;
     if (bar) {
       const r = bar.getBoundingClientRect();
       const t = el.getBoundingClientRect();
