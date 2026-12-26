@@ -221,7 +221,13 @@
     window.__cleanOverlay = cleanOverlay;
   }
 
+  function stampBuild() {
+    const el = document.getElementById("build-stamp");
+    if (el && window.BUILD) el.textContent = "build " + window.BUILD;
+  }
+
   function render() {
+    stampBuild();
     const path = currentPath();
     const fn = routes[path] || routes["/"];
     main.classList.remove("view");

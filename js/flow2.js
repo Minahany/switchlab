@@ -72,9 +72,9 @@
               <div class="label">${esc(T("result.arithmetic"))}</div>
               <table class="data mt16">
                 <tbody>
-                  <tr><td>${esc(T("result.meanSwitch"))}</td><td class="n">${a.meanSwitch == null ? "—" : Math.round(a.meanSwitch)} ${esc(T("common.ms"))}</td></tr>
-                  <tr><td>${esc(T("result.meanRepeat"))}</td><td class="n">${a.meanRepeat == null ? "—" : Math.round(a.meanRepeat)} ${esc(T("common.ms"))}</td></tr>
-                  <tr class="sum"><td>${esc(T("result.diff"))}</td><td class="n">${signed(cost)} ${esc(T("common.ms"))}</td></tr>
+                  <tr><td>${esc(T("result.meanSwitch"))}</td><td class="n">${a.meanSwitch == null ? "—" : a.meanSwitch.toFixed(1)} ${esc(T("common.ms"))}</td></tr>
+                  <tr><td>${esc(T("result.meanRepeat"))}</td><td class="n">${a.meanRepeat == null ? "—" : a.meanRepeat.toFixed(1)} ${esc(T("common.ms"))}</td></tr>
+                  <tr class="sum"><td>${esc(T("result.diff"))}</td><td class="n">${a.meanSwitch == null ? "—" : (a.meanSwitch - a.meanRepeat).toFixed(1)} ${esc(T("common.ms"))}</td></tr>
                 </tbody>
               </table>
               <div class="label mt32">${esc(T("result.accuracy"))}</div>

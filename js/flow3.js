@@ -14,7 +14,8 @@
   }
 
   function clock(d) {
-    return d.toLocaleTimeString("en-GB", { hour12: false });
+    /* first-strong isolate: the whole time is one left-to-right unit in RTL text */
+    return "\u2068" + d.toLocaleTimeString("en-GB", { hour12: false }) + "\u2069";
   }
 
   async function ai() {
@@ -129,6 +130,22 @@
         </div>`;
   }
 
+  /* The reason is shown only if it is written in the page's script. Otherwise
+     the page says the same thing from the condition it has, and the model's
+     own words stay in the raw reply. */
+  function reasonText() {
+    const p = S.plan;
+    if (!p) return "";
+    const raw = String(p.reason || "").trim();
+    const latin = (raw.match(/[A-Za-z]/g) || []).length;
+    const arabic = (raw.match(/[\u0600-\u06FF]/g) || []).length;
+    const ok = I18N.lang === "ar" ? arabic > latin : latin > arabic;
+    if (raw && ok) return raw;
+    return I18N.lang === "ar"
+      ? F("ai.reasonFromCondition", F("ai.conditionName." + p.condition))
+      : F("ai.reasonFromCondition", F("ai.conditionName." + p.condition));
+  }
+
   function interpretationView() {
     const a = S.ai;
     const p = S.plan;
@@ -148,9 +165,8 @@
                 <div class="specs__row"><span class="specs__k">${esc(T("ai.predictedLabel"))}</span><span class="specs__v mono">${esc(F("ai.range", p.predictedLow, p.predictedHigh))} ${esc(T("common.ms"))}</span></div>
                 ${S.prediction && S.predictionAnalysis && S.predictionAnalysis.ci
                   ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.measuredLabel"))}</span><span class="specs__v mono"><bdi dir="ltr">${(Math.round(S.predictionAnalysis.ci.lo * 10) / 10).toFixed(1)} – ${(Math.round(S.predictionAnalysis.ci.hi * 10) / 10).toFixed(1)}</bdi> ${esc(T("common.ms"))}</span></div>`
-                  : `<div class="specs__row"><span class="specs__k">${esc(T("ai.planTitle"))}</span><span class="specs__v">${esc(F("ai.conditionName." + p.condition))}</span></div>
-                     <div class="specs__row"><span class="specs__k">${esc(T("ai.ruleTitle"))}</span><span class="specs__v">${esc((T("ai.ruleName") && T("ai.ruleName")[p.rule]) || p.rule || "—")}</span></div>`}
-                ${p.source === "rule" ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>` : ""}
+                  : ""}
+                ${p.source === "rule" ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>` : (reasonText() ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(reasonText())}</span></div>` : "")}
               </div>
               ${p.wide ? `<p class="notice mt16">${esc(T("ai.wideNote"))}</p>` : ""}
               <p class="small muted mt16">${esc(T("ai.wordingNote"))}</p>

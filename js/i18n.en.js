@@ -163,6 +163,7 @@ window.EN = {
     interpTitle: "Interpretation",
     retried: "re-asked once",
     readingConflict: (said, own) => `The model read the session baseline as "${said}", and the AI-block measurement says "${own}". They are different quantities, and the page does not correct the model's reading.`,
+    reasonFromCondition: (name) => `${name} is the condition that best tests this session's switch cost.`,
     decidedTitle: "What the AI decided",
     wordingNote: "Wording by the page; the decision and the prediction are the model's.",
     rawReply: "Raw model reply",
