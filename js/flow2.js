@@ -232,7 +232,7 @@
     if (S.check) {
       g.fillStyle = "#F2F3F5";
       g.font = "400 26px 'IBM Plex Sans', sans-serif";
-      g.fillText(`AI predicted ${S.plan.predictedLow}–${S.plan.predictedHigh} ms · actual ${S.check.point == null ? '—' : Math.round(S.check.point)} ms`, 64, 410);
+      g.fillText(`AI predicted ${S.plan.predictedLow}–${S.plan.predictedHigh} ms · actual ${S.check.point == null ? '—' : (Math.abs(Math.round(S.check.point)) === 0 ? '0' : Math.round(S.check.point))} ms`, 64, 410);
     }
     g.fillStyle = "#8A919B";
     g.font = "400 18px 'IBM Plex Mono', monospace";

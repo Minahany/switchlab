@@ -14,7 +14,7 @@ window.AI = (function () {
     "The payload gives difference.sign, difference.direction and difference.point. Never state a direction that contradicts them: if the sign is negative, say switch trials were faster and the switch cost is negative; if positive, say slower and positive. Never say increase when the sign is negative.",
     "The interpretation must contain one sentence explaining the gap between your predicted interval and the measured difference: quote the measured difference and say why your prediction still sits where it does (a single short block is noisy, and the usual range is given in the payload).",
     "The interpretation describes the measured numbers, not the person.",
-    "Never mention diagnosis, disorders, intelligence, ability, brain structure, ADHD or impairment.",
+    "Never mention diagnosis, disorders, intelligence, ability, brain structure, ADHD or impairment. Never use the words significant or significance: this page runs no significance test. Say the two are close, or that there is no clear difference.",
     "condition must be exactly one of these four strings: cue200, cue1000, switch75, switch25. rule must be exactly one of: shape, colour, size.",
     "Pick the condition whose literature-backed effect best tests this participant's switch cost:",
     "cue200 = shorter preparation, expected larger cost; cue1000 = longer preparation, expected smaller cost;",
@@ -88,7 +88,11 @@ window.AI = (function () {
     const reason = String(raw.reason || "").trim();
     const condition = String(raw.condition || "").trim();
     if (!text) return { ok: false, why: "empty interpretation" };
-    if (I18N.lang === "ar" && !/[\u0600-\u06FF]/.test(text)) return { ok: false, why: "reply not in Arabic" };
+    if (I18N.lang === "ar") {
+      const letters = text.replace(/[^A-Za-z\u0600-\u06FF]/g, "");
+      const arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
+      if (!letters.length || arabic / letters.length < 0.5) return { ok: false, why: "reply not in Arabic" };
+    }
     const point = window.SL && window.SL.analysis && window.SL.analysis.ci ? window.SL.analysis.ci.point : null;
     if (point != null && point < 0 && /(increase|higher|slower|زيادة|أعلى|أبطأ)/i.test(text) && !/(negative|سالب|أسرع)/i.test(text)) {
       return { ok: false, why: "direction contradicts the measured sign" };
@@ -119,6 +123,13 @@ window.AI = (function () {
 
   /* Rule-based plan, used when the Worker is slow, down, or returns junk.
      It is always labelled on the page. */
+  const AR_WHY = {
+    cue1000: "الدقة أقل من 80%، فشرط التحضير الأطول يعطي محاولات أنظف.",
+    cue200: "الكلفة المقيسة صغيرة، فزمن تحضير أقصر يختبر إن كانت ستكبر.",
+    switch75: "الكلفة في المدى الأوسط، فنسبة تبديل أعلى تختبر إن كانت ستصمد.",
+    switch25: "الكلفة في المدى الأوسط، فنسبة تبديل أقل تختبر إن كانت ستصمد."
+  };
+
   function rulePlan(analysis) {
     const cost = analysis.ci ? analysis.ci.point : 0;
     const acc = analysis.accuracy || 1;
@@ -141,6 +152,7 @@ window.AI = (function () {
       lo = Math.round(cost * 0.85); hi = Math.round(cost * 1.5 + 10);
     }
     lo = clamp(lo, 0, 600); hi = clamp(hi, lo + 5, 600);
+    if (I18N.lang === "ar" && AR_WHY[condition]) reason = AR_WHY[condition];
     let rule = "shape";
     if (analysis.byRule) {
       const entries = RULE_MENU.map((r) => [r, analysis.byRule[r] && analysis.byRule[r].mean != null ? analysis.byRule[r].mean : -1]);
@@ -199,9 +211,13 @@ window.AI = (function () {
 
   /* Verdict from three pre-written outcomes. */
   function verdict(actualPoint, plan) {
-    if (plan.predictedLow <= actualPoint && actualPoint <= plan.predictedHigh) return "in";
-    const sameDirection = (plan.predictedHigh > 0 && actualPoint > 0) || (plan.predictedHigh < 0 && actualPoint < 0);
-    return sameDirection ? "same" : "wrong";
+    const eps = 0.75; /* within a millisecond of the band counts as inside */
+    if (plan.predictedLow - eps <= actualPoint && actualPoint <= plan.predictedHigh + eps) return "in";
+    const mid = (plan.predictedLow + plan.predictedHigh) / 2;
+    const predictedDirection = Math.abs(mid) < eps ? 0 : mid > 0 ? 1 : -1;
+    const actualDirection = Math.abs(actualPoint) < eps ? 0 : actualPoint > 0 ? 1 : -1;
+    if (predictedDirection === 0 || actualDirection === 0) return "outside";
+    return predictedDirection === actualDirection ? "same" : "wrong";
   }
 
   /* Running tally across sessions on this device. */

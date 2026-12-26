@@ -176,7 +176,7 @@
     const base = S.analysis.ci ? S.analysis.ci.point : 0;
     const aiPoint = (p.predictedLow + p.predictedHigh) / 2;
     const v = actual ? AI.verdict(actual.point, p) : "wrong";
-    const verdictText = v === "in" ? T("ai.verdictIn") : v === "same" ? T("ai.verdictSame") : T("ai.verdictWrong");
+    const verdictText = v === "in" ? T("ai.verdictIn") : v === "same" ? T("ai.verdictSame") : v === "outside" ? T("ai.verdictOutside") : T("ai.verdictWrong");
     const chipClass = v === "in" ? "chip chip--ok" : v === "same" ? "chip" : "chip chip--warn";
 
     const err = (x) => (actual ? Math.round(Math.abs(x - actual.point)) : null);
@@ -206,7 +206,7 @@
             </div>
             <div class="card__body">
               <div class="bars">
-                <div class="bar"><span class="bar__name">${esc(T("ai.predictTitle"))}</span><span class="bar__val">${p.predictedLow}–${p.predictedHigh} ${esc(T("common.ms"))}</span>
+                <div class="bar"><span class="bar__name">${esc(T("ai.predictTitle"))}</span><span class="bar__val">${esc(F("ai.range", p.predictedLow, p.predictedHigh))} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__band" style="inset-inline-start:${Math.max(0, (p.predictedLow / maxVal) * 100)}%;width:${Math.max(1, ((p.predictedHigh - p.predictedLow) / maxVal) * 100)}%"></span></span></div>
                 <div class="bar"><span class="bar__name">${esc(T("ai.persistence"))}</span><span class="bar__val">${Math.round(base)} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (Math.abs(base) / maxVal) * 100)}%"></span></span></div>
@@ -220,9 +220,9 @@
               ${S.predictionAnalysis ? `
               <div class="label mt32">${esc(T("result.spread"))}</div>
               <div class="mt16" style="display:grid;gap:10px">
-                <div class="bar"><span class="bar__name">${esc(T("result.accSwitch"))}</span><span class="bar__val">n=${S.predictionAnalysis.switchRT.length}</span>
+                <div class="bar"><span class="bar__name">${esc(T("result.accSwitch"))}</span><span class="bar__val"><bdi dir="ltr">n=${S.predictionAnalysis.switchRT.length}</bdi></span>
                   <span class="bar__track" style="height:8px;background:transparent;border-block-start:1px solid var(--rule)">${dots(S.predictionAnalysis.switchRT, pmin, pmax)}</span></div>
-                <div class="bar"><span class="bar__name">${esc(T("result.accRepeat"))}</span><span class="bar__val">n=${S.predictionAnalysis.repeatRT.length}</span>
+                <div class="bar"><span class="bar__name">${esc(T("result.accRepeat"))}</span><span class="bar__val"><bdi dir="ltr">n=${S.predictionAnalysis.repeatRT.length}</bdi></span>
                   <span class="bar__track" style="height:8px;background:transparent;border-block-start:1px solid var(--rule)">${dots(S.predictionAnalysis.repeatRT, pmin, pmax)}</span></div>
               </div>` : ""}
               <table class="data mt32">
