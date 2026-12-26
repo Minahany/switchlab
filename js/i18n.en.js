@@ -6,7 +6,7 @@ window.EN = {
   foot: {
     note: "A task-switching experiment. Behavioural data, not brain imaging. Not a diagnosis.",
     read: "Read", open: "Open", readme: "README", citations: "Citations",
-    credit: "Designed and developed by Mina Hany, founder and developer, with help from AI tools.",
+    credit: "Designed and built by Mina Hany, with the help of AI assistants.",
     demo: "A demo of the method, not a product."
   },
   common: {
@@ -81,6 +81,8 @@ window.EN = {
     exitConfirm: "Exit and discard this session? Nothing from it is saved.",
     exitYes: "Exit and discard",
     exitNo: "Keep going",
+    reloadNote: "The page reloaded during the session, so that session was discarded and a new key mapping was drawn. Nothing partial is used.",
+    lockedNote: "A session is running. Finish it, or use Exit to discard it.",
     practiceAcc: "You answered %s% correctly in the practice trials. The blocks start now; nothing is scored until then.",
     practiceAgain: "Try the practice again",
     practiceGo: "Start the blocks",

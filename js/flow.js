@@ -73,6 +73,7 @@ window.Flow = (function () {
     if (S.stage === "idle" || !S.mapping) { location.hash = "#/start"; return; }
     if (S.busy) return;
     S.busy = true;
+    try { sessionStorage.setItem("sl.running", "1"); } catch (e) {}
     window.App.setChrome(false);
 
     if (S.stage === "practice") {
@@ -114,6 +115,7 @@ window.Flow = (function () {
       }
       const all = S.blocks.flatMap((b) => b.trials);
       S.analysis = Experiment.analyse(all);
+      try { sessionStorage.removeItem("sl.running"); } catch (e) {}
       S.stage = "result";
       S.busy = false;
       location.hash = "#/result";

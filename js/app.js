@@ -206,6 +206,24 @@
     }
   }
 
+  /* A session must not be silently broken by the browser. A hash change during
+     a run is refused; a reload is reported on the start screen. */
+  function guardSession() {
+    const RUN = sessionStorage.getItem("sl.running");
+    if (RUN === "1" && !S.analysis && !S.ai) {
+      sessionStorage.removeItem("sl.running");
+      setTimeout(() => toast(I18N.t("run.reloadNote")), 600);
+    } else if (S.analysis) {
+      sessionStorage.removeItem("sl.running");
+    }
+    window.addEventListener("hashchange", () => {
+      if (!S.busy) return;
+      if (location.hash === "#/run") return;
+      history.replaceState(null, "", "#/run");
+      toast(I18N.t("run.lockedNote"));
+    });
+  }
+
   function render() {
     const path = currentPath();
     const fn = routes[path] || routes["/"];
@@ -263,11 +281,12 @@
     Theme.syncMarks();
     wireChrome();
     syncLangPill();
+    guardSession();
     render();
   }
   if (document.readyState === "complete") boot();
   else window.addEventListener("load", boot);
 
   /* exposed for js/flow.js, which owns the run, result and AI screens */
-  window.App = { S, render, toast, setChrome, ensureSession, resetSession, revealOnScroll, syncLangPill };
+  window.App = { S, render, guardSession, toast, setChrome, ensureSession, resetSession, revealOnScroll, syncLangPill };
 })();
