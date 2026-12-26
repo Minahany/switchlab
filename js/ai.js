@@ -114,7 +114,7 @@ window.AI = (function () {
     if (withPrediction) {
       const inside = verdict(ci.point, plan) === "in";
       const saysInside = /falls inside that range|القيمة المقيسة داخله/.test(text);
-      const saysMissed = /missed the measured value|لم يغطِ القيمة/.test(text);
+      const saysMissed = /missed (the measured value|it)|لم يغط/.test(text);
       if (inside && saysMissed) return { ok: false, why: "says missed but the value is inside" };
       if (!inside && saysInside) return { ok: false, why: "says inside but the value is outside" };
     }
@@ -135,8 +135,13 @@ window.AI = (function () {
     const ci = analysis && analysis.ci;
     if (!ci) return "";
     const withPrediction = !opts || opts.withPrediction !== false;
-    const sw = Math.round(analysis.meanSwitch), rp = Math.round(analysis.meanRepeat);
-    const d = Math.round(ci.point), lo = Math.round(ci.lo), hi = Math.round(ci.hi);
+    const one = (x) => Math.round(x * 10) / 10;
+    const sw = one(analysis.meanSwitch), rp = one(analysis.meanRepeat);
+    /* the difference is computed from the two numbers the sentence prints,
+       so the arithmetic on screen always adds up */
+    const d = one(sw - rp);
+    const measured = one(ci.point);
+    const lo = Math.round(ci.lo), hi = Math.round(ci.hi);
     /* the reading is always computed from the interval the sentence quotes,
        never carried over from another analysis */
     const reading = readingFromCi(ci);
@@ -144,7 +149,7 @@ window.AI = (function () {
     out += " " + F("ai.sent." + reading, lo, hi);
     if (withPrediction) {
       const inside = verdict(ci.point, plan) === "in";
-      out += " " + (inside ? F("ai.sent.predIn", plan.predictedLow, plan.predictedHigh) : F("ai.sent.predOut", plan.predictedLow, plan.predictedHigh));
+      out += " " + (inside ? F("ai.sent.predIn", plan.predictedLow, plan.predictedHigh, measured) : F("ai.sent.predOut", plan.predictedLow, plan.predictedHigh, measured));
     }
     const check = verifySentence(out, ci, plan, withPrediction);
     if (!check.ok) {

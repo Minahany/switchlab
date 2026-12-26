@@ -230,7 +230,7 @@
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (Math.abs(base) / maxVal) * 100)}%"></span></span></div>
                 <div class="bar"><span class="bar__name">${esc(T("ai.prior"))}</span><span class="bar__val">${PRIOR} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (PRIOR / maxVal) * 100)}%"></span></span></div>
-                ${actual ? `<div class="bar"><span class="bar__name">${esc(T("ai.actual"))}</span><span class="bar__val">${Math.round(actual.point)} ${esc(T("common.ms"))}</span>
+                ${actual ? `<div class="bar"><span class="bar__name">${esc(T("ai.actual"))}</span><span class="bar__val">${Math.round(actual.point * 10) / 10} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__band" style="background:var(--accent-soft);inset-inline-start:${Math.max(0, (actual.lo / maxVal) * 100)}%;width:${Math.max(1, ((actual.hi - actual.lo) / maxVal) * 100)}%"></span>
                   <span class="bar__fill bar__fill--accent" style="width:${Math.min(100, (Math.abs(actual.point) / maxVal) * 100)}%"></span></span></div>` : ""}
               </div>

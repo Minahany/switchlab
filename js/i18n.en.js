@@ -174,8 +174,8 @@ window.EN = {
       positive: (lo, hi) => `The interval runs from ${lo} to ${hi} ms and excludes zero, so the switch cost is positive: switch trials were slower than repeat trials.`,
       negative: (lo, hi) => `The interval runs from ${lo} to ${hi} ms and excludes zero, so the switch cost is negative: switch trials were faster than repeat trials.`,
       unstable: (lo, hi) => `The interval runs from ${lo} to ${hi} ms, which is wide, so this session's measurement is unstable.`,
-      predIn: (plo, phi) => `The block was predicted between ${plo} and ${phi} ms, and the measured value falls inside that range.`,
-      predOut: (plo, phi) => `The block was predicted between ${plo} and ${phi} ms, so the range missed the measured value; a single short block is noisy.`
+      predIn: (plo, phi, m) => `The block was predicted between ${plo} and ${phi} ms, and the measured value was ${m} ms, which falls inside that range.`,
+      predOut: (plo, phi, m) => `The block was predicted between ${plo} and ${phi} ms and the measured value was ${m} ms, so the range missed it; a single short block is noisy.`
     },
 
     ruleTitle: "Opening rule",
