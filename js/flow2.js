@@ -123,6 +123,7 @@
               <div class="label">${esc(T("result.interpretationTitle"))}</div>
               <p class="mt16">${esc(T("result.interpretation"))}</p>
               <div class="btn-row mt32">
+                <button class="btn btn--sm" id="start-again">${esc(T("result.startAgain"))}</button>
                 <button class="btn btn--sm" id="ex-csv">${esc(T("result.exportCsv"))}</button>
                 <button class="btn btn--sm" id="ex-json">${esc(T("result.exportJson"))}</button>
                 <button class="btn btn--sm" id="share">${esc(T("result.share"))}</button>
@@ -144,6 +145,8 @@
       </div>`;
 
     document.getElementById("ex-csv").addEventListener("click", exportCSV);
+    const sa = document.getElementById("start-again");
+    if (sa) sa.addEventListener("click", () => { window.App.resetSession(); location.hash = "#/start"; if (location.hash === "#/start") window.App.render(); });
     document.getElementById("ex-json").addEventListener("click", exportJSON);
     document.getElementById("share").addEventListener("click", shareCard);
   }

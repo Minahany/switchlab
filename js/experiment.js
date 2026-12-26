@@ -262,6 +262,9 @@ window.Experiment = (function () {
     const total = trials.length;
     el.field.hidden = false;
     document.body.style.overflow = "hidden";
+    wireExit();
+    const xb = document.getElementById("exit-run");
+    if (xb) { xb.textContent = I18N.t("run.exit"); xb.hidden = false; }
     for (const trial of trials) {
       if (aborted) break;
       const done = trials.indexOf(trial);
@@ -276,6 +279,15 @@ window.Experiment = (function () {
     el.field.hidden = true;
     document.body.style.overflow = "";
     return { trials, aborted };
+  }
+
+  function wireExit() {
+    const btn = document.getElementById("exit-run");
+    if (!btn || btn.dataset.wired) return;
+    btn.dataset.wired = "1";
+    btn.addEventListener("click", () => {
+      if (window.confirm(I18N.t("run.exitConfirm"))) abort();
+    });
   }
 
   function abort() {
@@ -342,5 +354,5 @@ window.Experiment = (function () {
     return trials.filter((t) => t.correct).length / trials.length;
   }
 
-  return { TIMING, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
+  return { TIMING, wireExit, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
 })();

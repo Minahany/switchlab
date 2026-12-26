@@ -53,6 +53,7 @@ window.Views = (function () {
             <div class="eyebrow"><span class="label">${esc(T("home.eyebrow"))}</span></div>
             <h1 class="hero__title">${esc(T("home.title"))}</h1>
             <p class="lead hero__lead">${esc(T("home.lead"))}</p>
+            <p class="small muted mt8" style="max-width:56ch">${esc(T("home.switchCostLine"))}</p>
             <div class="btn-row hero__actions">
               <a class="btn btn--primary" href="#/start">${esc(T("common.start"))}</a>
               <a class="btn btn--ghost" href="#/method">${esc(T("common.method"))}</a>

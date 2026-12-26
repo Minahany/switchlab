@@ -42,6 +42,16 @@ function normalise(p) {
   p.condition = CONDITIONS.find((x) => c.includes(x)) || "cue200";
   const r = String(p.rule || "").toLowerCase();
   p.rule = RULES.find((x) => r.includes(x)) || "shape";
+  const num = (v) => {
+    const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
+    return isFinite(n) ? n : null;
+  };
+  let lo = num(p.predictedLow), hi = num(p.predictedHigh);
+  if (lo == null && hi == null) { lo = 40; hi = 80; }
+  else if (lo == null) lo = hi - 30;
+  else if (hi == null) hi = lo + 30;
+  p.predictedLow = lo;
+  p.predictedHigh = hi;
   return p;
 }
 

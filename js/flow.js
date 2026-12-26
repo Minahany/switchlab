@@ -31,7 +31,8 @@ window.Flow = (function () {
   }
 
   /* ---------- block break ---------- */
-  function breakScreen(i, n, seconds) {
+  function breakScreen(i, n, seconds, opts) {
+    const o = opts || {};
     return new Promise((resolve) => {
       const box = document.getElementById("break");
       document.getElementById("break-label").textContent = F("run.breakLabel", i, n);
@@ -39,7 +40,10 @@ window.Flow = (function () {
       document.getElementById("break-lead").textContent = T("run.breakLead");
       const count = document.getElementById("break-count");
       const go = document.getElementById("break-go");
-      go.textContent = T("run.breakGo");
+      const skip = document.getElementById("break-skip");
+      go.textContent = o.goLabel || T("run.breakGo");
+      skip.textContent = o.skipLabel || T("run.breakSkip");
+      skip.hidden = false;
       let left = seconds;
       count.textContent = F("run.breakCount", left);
       box.hidden = false;
@@ -48,13 +52,17 @@ window.Flow = (function () {
         count.textContent = F("run.breakCount", Math.max(0, left));
         if (left <= 0) done();
       }, 1000);
+      let choice = "go";
       function done() {
         clearInterval(timer);
         box.hidden = true;
         go.removeEventListener("click", done);
-        resolve();
+        skip.removeEventListener("click", pick);
+        resolve(choice);
       }
+      function pick() { choice = "skip"; done(); }
       go.addEventListener("click", done);
+      skip.addEventListener("click", pick);
     });
   }
 
@@ -76,6 +84,10 @@ window.Flow = (function () {
       S.practice = trials;
       const acc = Math.round((trials.filter((t) => t.correct).length / trials.length) * 100);
       S.practiceAccuracy = acc;
+      const pick = await breakScreen(0, 0, 999999, {
+        goLabel: T("run.practiceGo"), skipLabel: T("run.practiceAgain")
+      });
+      if (pick === "skip") { S.busy = false; return run(); }
       S.stage = "baseline";
       S.busy = false;
       window.App.toast(`${T("run.practiceDone")}: ${acc}%`);

@@ -206,6 +206,7 @@ html[dir="rtl"] .app__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic",
 .field__fix{ font-family:var(--mono); font-size:26px; color:var(--field-dim); }
 .field__cue{ position:absolute; top:12%; inset-inline:0; text-align:center; font-family:var(--mono); font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--field-dim); }
 html[dir="rtl"] .field__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic",var(--sans); font-size:14px; }
+.field__exit{ position:absolute; inset-block-start:14px; inset-inline-end:14px; z-index:5; }
 .field__stim{ width:128px; height:128px; }
 .field__stim--small{ transform:scale(.5625); }
 .field__stim--circle{ border-radius:50%; }
