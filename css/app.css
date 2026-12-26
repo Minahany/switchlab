@@ -400,3 +400,6 @@ html[dir="rtl"] .field__rules{ font-family:"IBM Plex Sans Arabic", var(--sans); 
   .field__legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 40px; }
   .field__rules{ order:-1; flex:1 1 100%; }
 }
+
+/* Arabic: no letter tracking anywhere, it breaks the joins */
+html[dir="rtl"] *{ letter-spacing: normal; }
