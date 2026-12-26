@@ -52,6 +52,9 @@ window.EN = {
     mechanismTitle: "What the cost is made of",
     mechanism: "Switch cost is read as the price of reconfiguring the task set — loading the rule for the new dimension and suppressing the one that was just in force — plus interference from the task set that is still active. In imaging work this is not one blob: task-set implementation and maintenance recruit a frontoparietal set that includes lateral prefrontal and inferior frontal cortex, and switching engages posterior parietal cortex alongside prefrontal cortex, with at least two dissociable prefrontal mechanisms. We measure behaviour only: no scanner, no claim about any individual brain. The mechanism is what the number is taken to index, not something this page observes.",
     ctaMethod: "Read how it is measured",
+    runsTitle: "We publish every run, including the ones where the AI loses.",
+    runsLead: "Each run carries its measured cost, its interval, the AI's sealed prediction, and what happened next. Every number in the table is computed from a file in the repository.",
+    runsCta: "See the run log",
     sample: "Example session — illustrative data, not a real participant"
   },
   start: {
@@ -234,6 +237,11 @@ window.EN = {
       ["A cost you do not feel", "Every time you answer a message between two lines of work, you pay a switch cost. It is small, it is real, and it is invisible without a measurement."],
       ["AI inside the loop, not beside it", "The model does not narrate. It reads the measured numbers, picks a real parameter change, commits to a prediction with an interval, and is scored against two baselines that use no AI. If it fails, the failure is on the page."],
       ["Built to be checked", "The method page names the paradigm, the citations, the exclusion rules and the confounds. The trial table shows every dropped trial. The interval is computed in the browser, so you can read the code that made it."]
+    ],
+    impact: [
+      ["A lab you do not need", "A psychology class can run a real switching experiment in a browser: no lab, no licence, no install. The exclusion rules and the interval are on the page, so the discussion is about the method rather than about trusting a number."],
+      ["A design loop you can test", "Adaptive experiments usually need a statistician between blocks. Here the AI picks the next condition from a fixed menu, commits to a prediction before the block exists, and is scored against two baselines that use no AI, so the loop itself becomes something you can measure."],
+      ["What it would take", "Real participants, balanced designs, a pre-registered analysis, and norms collected properly. The run log states exactly how far we have got, including the runs that were scripted rather than human."]
     ]
   },
   method: {
@@ -259,6 +267,7 @@ window.EN = {
       "Dosenbach, N. U. F., Visscher, K. M., Palmer, E. D., Miezin, F. M., Wenger, K. K., Kang, H. C., Burgund, E. D., Grimes, A. L., Schlaggar, B. L., & Petersen, S. E. (2006). A core system for the implementation of task sets. Neuron, 50(5), 799–812.",
       "Hyafil, A., Summerfield, C., & Koechlin, E. (2009). Two mechanisms for task switching in the prefrontal cortex. Journal of Neuroscience, 29(16), 5135–5142."
     ],
+    citationsNote: "The cost is not one constant: it depends on preparation time and on the paradigm, and the ranges quoted on this site come from these reviews.",
     tableNote: "Example mapping. The real mapping is randomised once per session and then held fixed; the start screen shows the one you actually got.",
     digitsNote: "Digits stay Western (0–9) in Arabic mode. Latin terms inside Arabic copy are kept left to right.",
     aiPrompt: "The system prompts sent to the model", promptChoose: "Call one: choose the condition", promptPredict: "Call two: predict"
@@ -270,12 +279,36 @@ window.EN = {
     body: [
       "It was built for the NeuroAI Hackathon: neuroscience and AI in one working thing, not a deck about both. The neuroscience is a standard task-switching paradigm with a real exclusion pipeline and a bootstrap interval. The AI is a small model behind a server-side proxy, given structured numbers and a fixed menu of conditions, with its prediction sealed before the block it describes exists.",
       "The experiment's numbers are computed in the browser. There is no account, no database, and no server that stores your trials. The one exception is the model's prediction: the summary payload shown on the AI screen goes to a Cloudflare Worker that holds the model key, and it is the only thing that leaves your browser.",
-      "This is a demo of the idea. A real version would need many more trials, norms collected properly, and a model evaluated across many participants rather than one visitor at a time."
+      "This is a demo of the idea, and the real product would be much bigger: many more trials per session, balanced experiments run on real participants, norms collected properly, and a model scored across many people rather than one visitor at a time. The run log states how far we have got, including that no human participant is in it yet."
     ],
     builder: "Built by Mina Hany, founder and developer, with help from AI tools.",
     stackTitle: "What it is made of",
     stack: ["Plain HTML, CSS and JavaScript — no framework, no build step.", "Self-hosted IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono.", "Cloudflare Workers AI behind a proxy; no key in the page.", "Static hosting on GitHub Pages. The experiment's numbers are computed client-side; the model's prediction is the one exception."],
     repo: "Source on GitHub"
+  },
+  results: {
+    eyebrow: "Run log", nav: "Run log",
+    title: "What we have run so far.",
+    lead: "Every row is one complete run of this page: three baseline blocks, the AI's prediction, the AI's block, and the check. The numbers are computed in the browser from evidence/runs.json, not typed into the page.",
+    loading: "Loading the run log",
+    failed: "The run log could not be loaded, so no numbers are shown here. The file is evidence/runs.json in the repository.",
+    factRunsSub: (s, h) => `${s} scripted, ${h} human`,
+    factTrials: "trials recorded across the runs",
+    factRecover: (inj) => `intervals that contain the injected ${inj} ms`,
+    factHit: "AI predictions that covered the value measured in their block",
+    tableTitle: "Every run",
+    cols: ["Run", "Time", "Type", "Baseline, 95% CI", "AI condition", "Predicted", "Measured", "Verdict", "AI error", "Persistence error"],
+    ofN: (k, n) => `${k} of ${n}`,
+    kRuns: "Runs", kTrials: "Trials recorded", kRecover: "Intervals containing the injected value", kHit: "AI predictions inside the measured value", kHuman: "Human participants",
+    type: { scripted: "scripted", human: "human" },
+    verdict: { in: "inside the interval", same: "direction right, interval missed", outside: "interval missed", wrong: "opposite direction" },
+    units: "Costs and errors in ms. The baseline cost is the session the AI read; the measured value is the block the AI chose and predicted.",
+    whatTitle: "What these runs are",
+    whatBody: (inj, cov, n, mean) => `Runs by a scripted responder, not people: it answered after 480 ms on repeat trials and 540 ms on switch trials, so the true switch cost was ${inj} ms by construction. The measurement recovered it: ${cov} of ${n} intervals contain ${inj} ms, and the point estimates average ${mean} ms. This is not a study, and it says nothing about how people switch tasks. Human participants in this log: 0.`,
+    notBody: (k, n, ai, per, prior) => `The AI's record here is its record on a machine: its interval covered the measured value in ${k} of ${n} runs, and its mean absolute error is ${ai} ms against ${per} ms for persistence and ${prior} ms for the fixed prior. It loses to persistence in these runs, which is the limitation the method page states.`,
+    footnote: "The harness shortened the fixation (300 ms) and the blank (150 ms); the cue, the response window and the exclusion rules are as designed. Raw file:",
+    addRow: "A run is added by appending a row to that file, with its type: human or scripted.",
+    homeHuman: (h) => `Human participants in the log: ${h}.`
   },
   toast: {
     exported: "Downloaded", langLocked: "Language is locked during a block.", themeLocked: "Theme is locked during a block.",

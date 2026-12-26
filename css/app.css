@@ -413,3 +413,18 @@ html[dir="rtl"] .field__rules{ font-family:"IBM Plex Sans Arabic", var(--sans); 
 html[dir="rtl"] *{ letter-spacing: normal; }
 
 html[dir="rtl"] .brand__word, html[dir="rtl"] .key{ letter-spacing:.12em; }
+
+/* run log: the numbers come from evidence/runs.json */
+.facts--four{ grid-template-columns:1fr; }
+@media (min-width:760px){ .facts--four{ grid-template-columns:repeat(2,1fr); } }
+@media (min-width:1080px){ .facts--four{ grid-template-columns:repeat(4,1fr); } }
+.facts--four .fact:last-child{ border-inline-end:1px solid var(--rule); padding-inline-end:32px; }
+.runs-wrap{ overflow-x:auto; }
+table.runs{ width:100%; min-width:940px; border-collapse:collapse; font-family:var(--mono); font-size:12.5px; }
+table.runs th,table.runs td{ text-align:start; padding:10px 12px; border-block-end:1px solid var(--rule); vertical-align:top; }
+table.runs th{ font-weight:500; color:var(--ink-2); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; }
+table.runs td.n{ text-align:end; font-variant-numeric:tabular-nums; white-space:nowrap; }
+table.runs th:first-child,table.runs td:first-child{ padding-inline-start:0; white-space:nowrap; }
+table.runs th:last-child,table.runs td:last-child{ padding-inline-end:0; }
+html[dir="rtl"] table.runs{ font-family:"IBM Plex Sans Arabic",var(--sans); }
+html[dir="rtl"] table.runs th{ text-transform:none; letter-spacing:0; }

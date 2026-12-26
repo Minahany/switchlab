@@ -1,0 +1,122 @@
+{
+  "i": 4,
+  "done": true,
+  "errors": [],
+  "data": {
+    "startedAt": "2026-12-26T14:42:16.734Z",
+    "mapping": {
+      "shape": {
+        "circle": "J",
+        "square": "F"
+      },
+      "colour": {
+        "blue": "J",
+        "orange": "F"
+      },
+      "size": {
+        "small": "J",
+        "large": "F"
+      }
+    },
+    "build": "944e4c4",
+    "baseline": {
+      "counts": {
+        "presented": 51,
+        "correct": 50,
+        "wrong": 1,
+        "miss": 0,
+        "dropWrong": 1,
+        "dropMiss": 0,
+        "dropFast": 0,
+        "dropSlow": 0,
+        "dropFirst": 3,
+        "dropAfterError": 1
+      },
+      "meanSwitch": 554.5913043478074,
+      "meanRepeat": 495.29565217389734,
+      "ci": {
+        "point": 59.29565217391007,
+        "lo": 37.94239130435312,
+        "hi": 81.49358695651614
+      },
+      "usableSwitch": 23,
+      "usableRepeat": 23,
+      "accuracy": 0.9791666666666666,
+      "enough": true
+    },
+    "plan": {
+      "condition": "switch75",
+      "rule": "colour",
+      "predictedLow": 31,
+      "predictedHigh": 111,
+      "shift": 12,
+      "band": 40,
+      "source": "ai",
+      "reading": "positive"
+    },
+    "ai": {
+      "ok": true,
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "retried": false,
+      "latency": 2484,
+      "why": null,
+      "steps": {
+        "choose": {
+          "ok": true,
+          "why": null
+        },
+        "predict": {
+          "ok": true,
+          "why": null
+        }
+      }
+    },
+    "prediction": {
+      "ci": {
+        "point": 29.983333333322662,
+        "lo": -13.089166666685523,
+        "hi": 81.60833333331493
+      },
+      "counts": {
+        "presented": 17,
+        "correct": 17,
+        "wrong": 0,
+        "miss": 0,
+        "dropWrong": 0,
+        "dropMiss": 0,
+        "dropFast": 0,
+        "dropSlow": 0,
+        "dropFirst": 1,
+        "dropAfterError": 0
+      },
+      "usableSwitch": 12,
+      "usableRepeat": 4,
+      "accuracy": 1
+    },
+    "check": {
+      "point": 29.983333333322662,
+      "lo": -13.089166666685523,
+      "hi": 81.60833333331493,
+      "verdict": "same",
+      "aiPoint": 71,
+      "persistence": 59.29565217391007,
+      "prior": 80,
+      "errAI": 41,
+      "errPersistence": 29,
+      "errPrior": 50,
+      "at": "2026-12-26T14:44:00.024Z"
+    },
+    "responder": {
+      "trials": 68,
+      "errors": 1,
+      "lastCue": "size",
+      "pendingCue": "SIZE"
+    },
+    "csv": "block,trial,condition,cue,shape,colour,size,congruent,correct_key,response,correct,rt_ms,stim_onset_ms,dropped\n1,1,initial,size,square,blue,large,false,F,F,true,431,1904,first\n1,2,repeat,size,square,orange,large,true,F,F,true,478.8,3288,\n1,3,switch,shape,square,blue,small,false,F,F,true,599.2,4719,\n1,4,switch,size,square,orange,large,true,F,F,true,494.8,6272,\n1,5,switch,shape,circle,blue,small,true,J,J,true,543.3,7719,\n1,6,repeat,shape,circle,blue,large,false,J,J,true,447.7,9215,\n1,7,switch,colour,circle,orange,small,false,F,F,true,575.4,10615,\n1,8,switch,size,circle,blue,large,false,F,J,false,527.3,12143,wrong\n1,9,repeat,size,circle,blue,small,true,J,J,true,527.3,13623,afterError\n1,10,repeat,size,circle,orange,large,false,F,F,true,487.5,15103,\n1,11,switch,colour,circle,orange,large,false,F,F,true,559.5,16543,\n1,12,switch,size,square,blue,large,false,F,F,true,519.5,18055,\n1,13,repeat,size,square,orange,small,false,J,J,true,543.1,19527,\n1,14,repeat,size,square,blue,small,false,J,J,true,455.4,21023,\n1,15,switch,colour,square,orange,small,false,F,F,true,503.3,22431,\n1,16,repeat,colour,circle,orange,small,false,F,F,true,471.2,23887,\n1,17,repeat,colour,square,blue,large,false,J,J,true,519.3,25311,\n2,1,initial,shape,square,blue,large,false,F,F,true,579.2,26859,first\n2,2,repeat,shape,circle,orange,small,false,J,J,true,527.4,28391,\n2,3,switch,colour,circle,orange,small,false,F,F,true,591.4,29871,\n2,4,repeat,colour,circle,blue,large,false,J,J,true,495.1,31416,\n2,5,repeat,colour,circle,orange,large,false,F,F,true,487.4,32863,\n2,6,switch,size,circle,blue,small,true,J,J,true,567.3,34303,\n2,7,switch,shape,square,blue,small,false,F,F,true,551.2,35823,\n2,8,repeat,shape,square,orange,large,true,F,F,true,519.4,37327,\n2,9,switch,colour,square,orange,large,true,F,F,true,551.4,38799,\n2,10,switch,shape,square,blue,large,false,F,F,true,607.6,40303,\n2,11,repeat,shape,square,blue,large,false,F,F,true,495.3,41863,\n2,12,repeat,shape,circle,blue,small,true,J,J,true,511.1,43311,\n2,13,switch,size,square,orange,small,false,J,J,true,559.4,44775,\n2,14,switch,shape,circle,orange,large,false,J,J,true,611.2,46291,\n2,15,repeat,shape,square,blue,small,false,F,F,true,479.4,47855,\n2,16,repeat,shape,square,orange,small,false,F,F,true,423.1,49287,\n2,17,switch,colour,circle,blue,large,false,J,J,true,587.3,50667,\n3,1,initial,shape,circle,orange,small,false,J,J,true,551.4,52263,first\n3,2,switch,colour,circle,orange,large,false,F,F,true,551.4,53767,\n3,3,repeat,colour,circle,blue,large,false,J,J,true,503.3,55271,\n3,4,switch,size,square,orange,large,true,F,F,true,567.3,56727,\n3,5,repeat,size,square,orange,large,true,F,F,true,422.5,58248,\n3,6,switch,shape,circle,blue,large,false,J,J,true,486.6,59624,\n3,7,repeat,shape,circle,orange,large,false,J,J,true,462.2,61064,\n3,8,switch,colour,circle,blue,small,true,J,J,true,631,62481,\n3,9,switch,shape,square,blue,large,false,F,F,true,531.5,64067,\n3,10,repeat,shape,square,blue,large,false,F,F,true,518.3,65552,\n3,11,switch,colour,square,orange,small,false,F,F,true,487.3,67023,\n3,12,repeat,colour,circle,orange,small,false,F,F,true,543.3,68463,\n3,13,repeat,colour,square,blue,small,false,J,J,true,479.5,69959,\n3,14,switch,shape,square,blue,small,false,F,F,true,535.5,71391,\n3,15,repeat,shape,square,orange,small,false,F,F,true,567.2,72879,\n3,16,repeat,shape,circle,blue,small,true,J,J,true,554.3,74404,\n3,17,switch,size,circle,orange,small,false,J,J,true,543.2,75911,\nprediction,1,initial,colour,square,blue,small,false,J,J,true,532.4,80026,first\nprediction,2,switch,shape,circle,orange,small,false,J,J,true,503.6,81511,\nprediction,3,switch,size,square,blue,large,false,F,F,true,558.9,82968,\nprediction,4,repeat,size,circle,blue,large,false,F,F,true,519.7,84479,\nprediction,5,switch,shape,square,orange,small,false,F,F,true,475.5,85955,\nprediction,6,switch,colour,square,blue,small,false,J,J,true,551.7,87383,\nprediction,7,repeat,colour,square,orange,large,true,F,F,true,535.7,88887,\nprediction,8,switch,shape,circle,orange,large,false,J,J,true,630.7,90376,\nprediction,9,switch,colour,square,orange,large,true,F,F,true,559.6,91959,\nprediction,10,repeat,colour,square,blue,large,false,J,J,true,547.6,93475,\nprediction,11,switch,shape,circle,blue,large,false,J,J,true,583.8,94975,\nprediction,12,switch,size,square,blue,large,false,F,F,true,583.8,96511,\nprediction,13,switch,shape,square,blue,small,false,F,F,true,575.7,98047,\nprediction,14,repeat,shape,circle,orange,large,false,J,J,true,447.6,99575,\nprediction,15,switch,size,square,orange,large,true,F,F,true,519.8,100975,\nprediction,16,switch,shape,circle,blue,small,true,J,J,true,479.8,102447,\nprediction,17,switch,size,circle,orange,large,false,F,F,true,488.7,103879,"
+  },
+  "timing": {
+    "fix": 300,
+    "cue": 500,
+    "blank": 150
+  }
+}

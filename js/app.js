@@ -122,6 +122,7 @@
       }, 500);
     }
     run.addEventListener("click", trial);
+    Results.fillHome();
   }
 
   /* ---------------- routes ---------------- */
@@ -153,6 +154,7 @@
   routes["/run"] = function () { Flow.run(); };
   routes["/result"] = function () { Flow.result(); };
   routes["/ai"] = function () { Flow.ai(); };
+  routes["/results"] = function () { main.innerHTML = Views.results(); Results.fill(); };
   routes["/sample"] = function () { Flow.sample(); };
 
   function currentPath() {
@@ -307,5 +309,5 @@
   else window.addEventListener("load", boot);
 
   /* exposed for js/flow.js, which owns the run, result and AI screens */
-  window.App = { S, render, guardSession, toast, setChrome, ensureSession, resetSession, revealOnScroll, syncLangPill };
+  window.App = { S, render, guardSession, toast, setChrome, ensureSession, resetSession, revealOnScroll, syncLangPill, isolateNumbers };
 })();

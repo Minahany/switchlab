@@ -17,6 +17,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no CDN. Static host
 | `#/method` | The paradigm, the exclusion rules, the confounds, the AI prompt, citations |
 | `#/about` | What this is and what it is not |
 | `#/sample` | A badged sample session (illustrative data, not a participant) |
+| `#/results` | The run log: every complete run, computed from `evidence/runs.json` |
 
 ## How the measurement works
 
@@ -34,9 +35,13 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no CDN. Static host
 
 What is never sent: name, keystrokes, device, timing hardware, raw trials.
 
+## The run log
+
+`evidence/runs.json` holds every complete run of this page that has been done: build, time, type (`human` or `scripted`), the baseline cost with its 95% interval, the condition the AI chose, the interval it predicted, what the chosen block measured, and the three errors. The `#/results` page computes its table and every number above it from that file in the browser, so nothing on that page is typed into the code. A run is added by appending a row with its type; the page states how many rows are human and how many are scripted. At the time of writing the file holds six scripted runs and zero human runs.
+
 ## What it is not
 
-Behavioural data, not brain imaging. Not a diagnosis. One session is noisy. No population norms have been collected. This is a demo of a method, not a product.
+Behavioural data, not brain imaging. Not a diagnosis. One session is noisy. No population norms have been collected. No human participants have been run yet: the run log says so on its face. This is a demo of a method, not a product.
 
 ## Credits
 

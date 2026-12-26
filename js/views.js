@@ -84,6 +84,18 @@ window.Views = (function () {
       </div>
 
       <div class="wrap section">
+        <div class="two two--wide">
+          <div>
+            <div class="eyebrow"><span class="label">${esc(T("results.eyebrow"))}</span></div>
+            <h2 class="h2">${esc(T("home.runsTitle"))}</h2>
+            <p class="lead mt16">${esc(T("home.runsLead"))}</p>
+            <p class="mt24"><a class="btn btn--ghost" href="#/results">${esc(T("home.runsCta"))}</a></p>
+          </div>
+          <div id="home-runs"><p class="small muted">${esc(T("results.loading"))}</p></div>
+        </div>
+      </div>
+
+      <div class="wrap section">
         <div class="eyebrow"><span class="label">${esc(T("home.whyTitle"))}</span></div>
         <div class="two">
           <h2 class="h2">${esc(T("home.whyLead"))}</h2>
@@ -197,6 +209,13 @@ window.Views = (function () {
             </div>
           </div>
         </section>
+        ${T("why.impact").map(([h, p], i) => `
+          <section class="reveal" style="padding-block:32px;border-block-start:1px solid var(--rule)">
+            <div class="two">
+              <div><span class="num mono label">0${i + 5}</span><h2 class="h3 mt8">${esc(h)}</h2></div>
+              <p class="prose">${esc(p)}</p>
+            </div>
+          </section>`).join("")}
       </div>
       <div class="wrap section">
         <div class="btn-row">
@@ -269,7 +288,8 @@ window.Views = (function () {
                   </details>` : ""}
                 ${i === 6 ? `
                   <h3 class="h3 mt32">${esc(T("method.citationsTitle"))}</h3>
-                  <ul class="mt16">${T("method.citations").map((c) => `<li class="cite">${esc(c)}</li>`).join("")}</ul>` : ""}
+                  <ul class="mt16">${T("method.citations").map((c) => `<li class="cite">${esc(c)}</li>`).join("")}</ul>
+                  <p class="small muted mt16">${esc(T("method.citationsNote"))}</p>` : ""}
               </section>`).join("")}
           </div>
         </div>
@@ -301,5 +321,19 @@ window.Views = (function () {
     </div>`;
   }
 
-  return { home, start, why, method, about, cibar, esc };
+  function results() {
+    return `
+    <div class="view">
+      <div class="wrap section" style="padding-block-end:24px">
+        <div class="eyebrow"><span class="label">${esc(T("results.eyebrow"))}</span></div>
+        <h1 class="h1">${esc(T("results.title"))}</h1>
+        <p class="lead mt16" style="max-width:58ch">${esc(T("results.lead"))}</p>
+      </div>
+      <div class="wrap section" style="padding-block-start:0">
+        <div id="runs-block"><p class="small muted">${esc(T("results.loading"))}</p></div>
+      </div>
+    </div>`;
+  }
+
+  return { home, start, why, method, about, results, cibar, esc };
 })();

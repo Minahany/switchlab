@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-26T14:45:00Z",
+  "injectedCostMs": 60,
+  "timing": {
+    "fix": 300,
+    "cue": 500,
+    "blank": 150
+  },
+  "note": "Six complete runs of the live site by a scripted responder, not people. The responder answered with a drawn delay: 480 ms on repeat trials, 540 ms on switch trials, sd 40 ms, 4% wrong. The injected switch cost is therefore 60 ms by construction. The harness shortened the fixation (300 ms) and the blank (150 ms); the cue, the response window and the exclusion rules are as designed. Zero human participants are in this file.",
+  "runs": [
+    {
+      "id": "run-1",
+      "at": "2026-12-26T14:40:24.128Z",
+      "build": "944e4c4",
+      "type": "scripted",
+      "participant": "test responder, scripted responses",
+      "injectedCostMs": 60,
+      "trials": 68,
+      "usableSwitch": 24,
+      "usableRepeat": 22,
+      "baseline": {
+        "cost": 65.7,
+        "lo": 47.0,
+        "hi": 84.8
+      },
+      "plan": {
+        "condition": "switch75",
+        "predictedLow": 72,
+        "predictedHigh": 152,
+        "source": "ai"
+      },
+      "measured": {
+        "point": 44.1,
+        "lo": 26.1,
+        "hi": 64.1
+      },
+      "verdict": "same",
+      "errAI": 68,
+      "errPersistence": 22,
+      "errPrior": 36,
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "timing": {
+        "fix": 300,
+        "cue": 500,
+        "blank": 150
+      }
+    },
+    {
+      "id": "run-2",
+      "at": "2026-12-26T14:40:24.133Z",
+      "build": "944e4c4",
+      "type": "scripted",
+      "participant": "test responder, scripted responses",
+      "injectedCostMs": 60,
+      "trials": 68,
+      "usableSwitch": 23,
+      "usableRepeat": 23,
+      "baseline": {
+        "cost": 63.8,
+        "lo": 44.8,
+        "hi": 83.9
+      },
+      "plan": {
+        "condition": "switch75",
+        "predictedLow": 37,
+        "predictedHigh": 117,
+        "source": "ai"
+      },
+      "measured": {
+        "point": 87.0,
+        "lo": 35.8,
+        "hi": 139.7
+      },
+      "verdict": "in",
+      "errAI": 10,
+      "errPersistence": 23,
+      "errPrior": 7,
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "timing": {
+        "fix": 300,
+        "cue": 500,
+        "blank": 150
+      }
+    },
+    {
+      "id": "run-3",
+      "at": "2026-12-26T14:42:16.306Z",
+      "build": "944e4c4",
+      "type": "scripted",
+      "participant": "test responder, scripted responses",
+      "injectedCostMs": 60,
+      "trials": 68,
+      "usableSwitch": 24,
+      "usableRepeat": 24,
+      "baseline": {
+        "cost": 77.0,
+        "lo": 55.3,
+        "hi": 97.9
+      },
+      "plan": {
+        "condition": "switch75",
+        "predictedLow": 49,
+        "predictedHigh": 129,
+        "source": "ai"
+      },
+      "measured": {
+        "point": 88.6,
+        "lo": 50.3,
+        "hi": 120.0
+      },
+      "verdict": "in",
+      "errAI": 0,
+      "errPersistence": 12,
+      "errPrior": 9,
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "timing": {
+        "fix": 300,
+        "cue": 500,
+        "blank": 150
+      }
+    },
+    {
+      "id": "run-4",
+      "at": "2026-12-26T14:42:16.734Z",
+      "build": "944e4c4",
+      "type": "scripted",
+      "participant": "test responder, scripted responses",
+      "injectedCostMs": 60,
+      "trials": 68,
+      "usableSwitch": 23,
+      "usableRepeat": 23,
+      "baseline": {
+        "cost": 59.3,
+        "lo": 37.9,
+        "hi": 81.5
+      },
+      "plan": {
+        "condition": "switch75",
+        "predictedLow": 31,
+        "predictedHigh": 111,
+        "source": "ai"
+      },
+      "measured": {
+        "point": 30.0,
+        "lo": -13.1,
+        "hi": 81.6
+      },
+      "verdict": "same",
+      "errAI": 41,
+      "errPersistence": 29,
+      "errPrior": 50,
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "timing": {
+        "fix": 300,
+        "cue": 500,
+        "blank": 150
+      }
+    },
+    {
+      "id": "run-5",
+      "at": "2026-12-26T14:44:12.922Z",
+      "build": "944e4c4",
+      "type": "scripted",
+      "participant": "test responder, scripted responses",
+      "injectedCostMs": 60,
+      "trials": 68,
+      "usableSwitch": 23,
+      "usableRepeat": 23,
+      "baseline": {
+        "cost": 46.4,
+        "lo": 21.6,
+        "hi": 70.1
+      },
+      "plan": {
+        "condition": "switch75",
+        "predictedLow": 19,
+        "predictedHigh": 99,
+        "source": "ai"
+      },
+      "measured": {
+        "point": 26.4,
+        "lo": -2.7,
+        "hi": 57.5
+      },
+      "verdict": "in",
+      "errAI": 33,
+      "errPersistence": 20,
+      "errPrior": 54,
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "timing": {
+        "fix": 300,
+        "cue": 500,
+        "blank": 150
+      }
+    },
+    {
+      "id": "run-6",
+      "at": "2026-12-26T14:44:13.506Z",
+      "build": "944e4c4",
+      "type": "scripted",
+      "participant": "test responder, scripted responses",
+      "injectedCostMs": 60,
+      "trials": 68,
+      "usableSwitch": 24,
+      "usableRepeat": 18,
+      "baseline": {
+        "cost": 68.5,
+        "lo": 42.4,
+        "hi": 93.0
+      },
+      "plan": {
+        "condition": "switch75",
+        "predictedLow": 40,
+        "predictedHigh": 120,
+        "source": "ai"
+      },
+      "measured": {
+        "point": 71.1,
+        "lo": 4.6,
+        "hi": 133.3
+      },
+      "verdict": "in",
+      "errAI": 9,
+      "errPersistence": 3,
+      "errPrior": 9,
+      "model": "@cf/ibm-granite/granite-4.0-h-micro",
+      "timing": {
+        "fix": 300,
+        "cue": 500,
+        "blank": 150
+      }
+    }
+  ]
+}
