@@ -225,7 +225,20 @@
 
   function stampBuild() {
     const el = document.getElementById("build-stamp");
-    if (el && window.BUILD) el.textContent = "build " + window.BUILD;
+    if (!el || !window.BUILD) return;
+    el.textContent = "build " + window.BUILD;
+    /* A stale asset cache is the usual reason a visitor sees an older build:
+       clicking the stamp reloads this page past the cache. */
+    if (!el.dataset.wired) {
+      el.dataset.wired = "1";
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const u = new URL(location.href);
+        u.search = "?v=" + window.BUILD;
+        location.replace(u.toString());
+        location.reload();
+      });
+    }
   }
 
   function render() {

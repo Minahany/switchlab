@@ -203,6 +203,10 @@ window.AI = (function () {
      that contradicts its own numbers is a build failure, not a style choice. */
   function selfCheck() {
     const out = [];
+    /* The key mapping the instructions screen showed must survive the start of
+       the run. Every start records its own before/after in S.mappingCheck. */
+    const mc = window.SL && window.SL.mappingCheck;
+    out.push({ name: "mapping kept across start", ok: !mc || mc.ok === true, detail: mc || "no start yet" });
     const cases = [
       { ci: { point: 0.2, lo: -1, hi: 2 }, base: 0.2, shift: 40, band: 20 },
       { ci: { point: 40, lo: 10, hi: 70 }, base: 40, shift: -20, band: 15 },

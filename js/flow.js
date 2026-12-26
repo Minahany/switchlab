@@ -27,10 +27,13 @@ window.Flow = (function () {
     /* The mapping the instructions screen showed is the mapping the run must
        use: resetting the session data must not draw a new one. */
     const shown = S.mapping;
+    const before = shown ? JSON.stringify(shown) : null;
     window.App.resetSession();
     if (shown) S.mapping = shown;
-    if (S.mappingShown && S.mappingShown !== JSON.stringify(S.mapping)) {
-      console.error("SWITCHLAB: the run drew a different key mapping from the one the instructions showed");
+    const after = JSON.stringify(S.mapping);
+    S.mappingCheck = { before, after, ok: before == null || before === after, at: new Date().toISOString() };
+    if (!S.mappingCheck.ok) {
+      console.error("SWITCHLAB: the run drew a different key mapping from the one the instructions showed", S.mappingCheck);
     }
     S.stage = skipPractice ? "baseline" : "practice";
     location.hash = "#/run";

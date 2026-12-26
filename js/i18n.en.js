@@ -8,7 +8,8 @@ window.EN = {
     source: "Source",
     read: "Read", open: "Open", readme: "README", citations: "Citations",
     credit: "Designed and built by Mina Hany, with the help of AI assistants.",
-    demo: "A demo of the method, not a product."
+    demo: "A demo of the method, not a product.",
+    cache: "If the numbers look out of step, hard-refresh the page."
   },
   common: {
     start: "Start the experiment", method: "Read the method", back: "Back", next: "Continue",

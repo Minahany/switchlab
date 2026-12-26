@@ -321,6 +321,7 @@ html[dir="rtl"] details.jsonbox summary{ text-transform:none; letter-spacing:0; 
 .method__body li{ margin-block:6px; }
 .cite{ font-size:14px; color:var(--ink-2); }
 
+.foot__cache{ font-size:11px; color:var(--ink-2); opacity:.8; }
 .timeline{ margin-block-start:20px; display:grid; gap:0; }
 .timeline__row{ display:grid; grid-template-columns:120px 1fr 72px; align-items:center; gap:12px; padding:8px 0; border-block-end:1px solid var(--rule); font-family:var(--mono); font-size:12px; }
 .timeline__bar{ height:10px; border-radius:2px; background:var(--ink-2); }
