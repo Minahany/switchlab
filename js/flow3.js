@@ -7,6 +7,12 @@
   const main = document.getElementById("main");
   const PRIOR = 80;
 
+  function dots(rts, min, max) {
+    if (!rts || !rts.length) return "";
+    const span = Math.max(1, max - min);
+    return rts.map((v) => `<span style="position:absolute;inset-inline-start:${((v - min) / span) * 100}%;width:5px;height:5px;border-radius:50%;background:var(--ink-2);opacity:.55;top:${Math.random() * 6}px"></span>`).join("");
+  }
+
   function clock(d) {
     return d.toLocaleTimeString(I18N.lang === "ar" ? "ar-EG" : "en-GB", { hour12: false });
   }
@@ -134,6 +140,7 @@
                 <p class="mt16">${esc(T("ai.sealedBody"))}</p>
                 <div class="specs mt24">
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.planTitle"))}</span><span class="specs__v">${esc(F("ai.conditionName." + p.condition))}</span></div>
+                  <div class="specs__row"><span class="specs__k">${esc(T("ai.ruleTitle"))}</span><span class="specs__v">${esc((T("ai.ruleName") && T("ai.ruleName")[p.rule]) || p.rule || "—")}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.persistence"))}</span><span class="specs__v mono">${base} ${esc(T("common.ms"))}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.prior"))}</span><span class="specs__v mono">${PRIOR} ${esc(T("common.ms"))}</span></div>
@@ -177,6 +184,9 @@
     }
     const tally = S.tally || AI.readTally();
     const err = (x) => (actual ? Math.round(Math.abs(x - actual.point)) : null);
+    const prt = S.predictionAnalysis ? S.predictionAnalysis.switchRT.concat(S.predictionAnalysis.repeatRT) : [];
+    const pmin = prt.length ? Math.min(...prt) : 0;
+    const pmax = prt.length ? Math.max(...prt) : 1;
     const maxVal = Math.max(1, ...(actual ? [Math.abs(actual.hi), Math.abs(actual.lo), p.predictedHigh, Math.abs(base), PRIOR] : [100]), 100);
 
     return `
@@ -200,6 +210,14 @@
                   <span class="bar__fill bar__fill--accent" style="width:${Math.min(100, (Math.abs(actual.point) / maxVal) * 100)}%"></span></span></div>` : ""}
               </div>
               <div class="axis"><span>0</span><span>${maxVal} ${esc(T("common.ms"))}</span></div>
+              ${S.predictionAnalysis ? `
+              <div class="label mt32">${esc(T("result.spread"))}</div>
+              <div class="mt16" style="display:grid;gap:10px">
+                <div class="bar"><span class="bar__name">${esc(T("result.accSwitch"))}</span><span class="bar__val">n=${S.predictionAnalysis.switchRT.length}</span>
+                  <span class="bar__track" style="height:8px;background:transparent;border-block-start:1px solid var(--rule)">${dots(S.predictionAnalysis.switchRT, pmin, pmax)}</span></div>
+                <div class="bar"><span class="bar__name">${esc(T("result.accRepeat"))}</span><span class="bar__val">n=${S.predictionAnalysis.repeatRT.length}</span>
+                  <span class="bar__track" style="height:8px;background:transparent;border-block-start:1px solid var(--rule)">${dots(S.predictionAnalysis.repeatRT, pmin, pmax)}</span></div>
+              </div>` : ""}
               <table class="data mt32">
                 <tbody>
                   <tr><td>${esc(T("ai.errorAI"))}</td><td class="n">${err(aiPoint)} ${esc(T("common.ms"))}</td></tr>

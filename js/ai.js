@@ -4,17 +4,19 @@ window.AI = (function () {
   const WORKER_URL = "https://switchlab-ai.minahany.workers.dev";
 
   const CONDITIONS = ["cue200", "cue1000", "switch75", "switch25"];
+  const RULE_MENU = ["shape", "colour", "size"];
 
   const SYSTEM_PROMPT = [
     "You are the planning component of a task-switching experiment.",
     "You receive measured summary statistics from one participant, as JSON.",
     "Reply with JSON only, no prose outside it, in this exact shape:",
-    '{"interpretation":"<=80 words","condition":"cue200|cue1000|switch75|switch25","reason":"<=25 words","predictedLow":number,"predictedHigh":number}',
+    '{"interpretation":"<=80 words","condition":"cue200|cue1000|switch75|switch25","rule":"shape|colour|size","reason":"<=25 words","predictedLow":number,"predictedHigh":number}',
     "The interpretation describes the measured numbers, not the person.",
     "Never mention diagnosis, disorders, intelligence, ability, brain structure, ADHD or impairment.",
     "Pick the condition whose literature-backed effect best tests this participant's switch cost:",
     "cue200 = shorter preparation, expected larger cost; cue1000 = longer preparation, expected smaller cost;",
     "switch75 = more switching, harder; switch25 = less switching, easier.",
+    "rule is the dimension the next block should open with: shape, colour or size. Choose the one where the measured per-rule means suggest preparation matters most.",
     "predictedLow and predictedHigh are a plausible switch cost for the block you chose, in milliseconds, predictedLow < predictedHigh, both within 0 and 600."
   ].join(" ");
 
@@ -44,6 +46,13 @@ window.AI = (function () {
         switch: round3(analysis.accuracySwitch),
         repeat: round3(analysis.accuracyRepeat)
       },
+      byRule: analysis.byRule
+        ? {
+            shape: { mean: round1(analysis.byRule.shape.mean), n: analysis.byRule.shape.n },
+            colour: { mean: round1(analysis.byRule.colour.mean), n: analysis.byRule.colour.n },
+            size: { mean: round1(analysis.byRule.size.mean), n: analysis.byRule.size.n }
+          }
+        : null,
       switchCost: analysis.ci
         ? { point: Math.round(analysis.ci.point), ciLow: Math.round(analysis.ci.lo), ciHigh: Math.round(analysis.ci.hi), method: "percentile bootstrap, 1000 resamples" }
         : null,
@@ -64,6 +73,8 @@ window.AI = (function () {
     if (!text) return { ok: false, why: "empty interpretation" };
     if (BANNED.test(text) || BANNED.test(reason)) return { ok: false, why: "diagnosis language" };
     if (!CONDITIONS.includes(condition)) return { ok: false, why: "condition not in menu" };
+    const rule = String(raw.rule || "").trim().toLowerCase();
+    if (!RULE_MENU.includes(rule)) return { ok: false, why: "rule not in menu" };
     let lo = Number(raw.predictedLow), hi = Number(raw.predictedHigh);
     if (!isFinite(lo) || !isFinite(hi)) return { ok: false, why: "interval not numeric" };
     if (lo > hi) [lo, hi] = [hi, lo];
@@ -75,6 +86,7 @@ window.AI = (function () {
         interpretation: text.split(/\s+/).slice(0, 90).join(" "),
         reason: reason.split(/\s+/).slice(0, 30).join(" "),
         condition,
+        rule,
         predictedLow: Math.round(lo),
         predictedHigh: Math.round(hi)
       }
@@ -107,8 +119,14 @@ window.AI = (function () {
       lo = Math.round(cost * 0.85); hi = Math.round(cost * 1.5 + 10);
     }
     lo = clamp(lo, 0, 600); hi = clamp(hi, lo + 5, 600);
+    let rule = "shape";
+    if (analysis.byRule) {
+      const entries = RULE_MENU.map((r) => [r, analysis.byRule[r] && analysis.byRule[r].mean != null ? analysis.byRule[r].mean : -1]);
+      entries.sort((a, b) => b[1] - a[1]);
+      rule = entries[0][0];
+    }
     return {
-      interpretation: null, reason, condition,
+      interpretation: null, reason, condition, rule,
       predictedLow: lo, predictedHigh: hi, source: "rule"
     };
   }
@@ -116,7 +134,7 @@ window.AI = (function () {
   async function ask(payload) {
     const started = performance.now();
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 9000);
+    const timer = setTimeout(() => controller.abort(), 25000);
     try {
       const res = await fetch(WORKER_URL, {
         method: "POST",
@@ -131,11 +149,14 @@ window.AI = (function () {
       const first = validate(data.result || data);
       if (first.ok) return { ok: true, plan: first.plan, model, latency, at: new Date() };
       /* one re-ask, then fall back */
-      const res2 = await fetch(WORKER_URL, {
+      const c2 = new AbortController();
+      const t2 = setTimeout(() => c2.abort(), 15000);
+      const res2 = await fetch(WORKER_URL, { signal: c2.signal,
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ promptVersion: 1, system: SYSTEM_PROMPT + " Your previous reply broke a rule (" + first.why + "). Reply with JSON only and no diagnosis or ability language.", payload })
       });
+      clearTimeout(t2);
       if (!res2.ok) throw new Error("HTTP " + res2.status);
       const data2 = await res2.json();
       const second = validate(data2.result || data2);

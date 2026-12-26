@@ -5,12 +5,10 @@ window.Experiment = (function () {
   const TIMING = { fix: 500, cue: 500, max: 2500, blank: 350, feedback: 650, tooSlow: 120 };
   const SHAPES = ["circle", "square"];
   const COLOURS = ["blue", "orange"];
-  const COMBOS = [
-    { shape: "circle", colour: "blue" },
-    { shape: "circle", colour: "orange" },
-    { shape: "square", colour: "blue" },
-    { shape: "square", colour: "orange" }
-  ];
+  const SIZES = ["small", "large"];
+  const RULES = ["shape", "colour", "size"];
+  const COMBOS = [];
+  for (const shape of SHAPES) for (const colour of COLOURS) for (const size of SIZES) COMBOS.push({ shape, colour, size });
 
   let aborted = false;
   let responseHandler = null;
@@ -19,16 +17,26 @@ window.Experiment = (function () {
      shape -> which key answers "circle"; colour -> which key answers "blue". */
   function makeMapping() {
     const flip = () => (Math.random() < 0.5 ? { a: "F", b: "J" } : { a: "J", b: "F" });
-    const s = flip(), c = flip();
-    return { shape: { circle: s.a, square: s.b }, colour: { blue: c.a, orange: c.b } };
+    const s = flip(), c = flip(), z = flip();
+    return {
+      shape: { circle: s.a, square: s.b },
+      colour: { blue: c.a, orange: c.b },
+      size: { small: z.a, large: z.b }
+    };
   }
 
   function keyFor(mapping, cue, stim) {
-    return cue === "shape" ? mapping.shape[stim.shape] : mapping.colour[stim.colour];
+    if (cue === "shape") return mapping.shape[stim.shape];
+    if (cue === "colour") return mapping.colour[stim.colour];
+    return mapping.size[stim.size];
   }
 
+  /* Congruent means all three dimensions point to the same key. Two of the
+     eight combinations are congruent, so balancing the combinations balances
+     congruency exactly. */
   function congruent(mapping, stim) {
-    return mapping.shape[stim.shape] === mapping.colour[stim.colour];
+    const k = [mapping.shape[stim.shape], mapping.colour[stim.colour], mapping.size[stim.size]];
+    return k[0] === k[1] && k[1] === k[2];
   }
 
   function shuffle(list) {
@@ -42,7 +50,7 @@ window.Experiment = (function () {
 
   /* A sequence of cue types with exactly `switches` changes and no run of
      one transition type longer than 3. */
-  function cueSequence(n, switches) {
+  function cueSequence(n, switches, startRule) {
     const repeats = n - 1 - switches;
     let events = [];
     for (let i = 0; i < switches; i++) events.push("S");
@@ -52,10 +60,15 @@ window.Experiment = (function () {
       events = shuffle(events);
       guard++;
     } while (guard < 200 && hasLongRun(events, 3));
-    const cues = [Math.random() < 0.5 ? "shape" : "colour"];
+    const cues = [RULES.includes(startRule) ? startRule : RULES[(Math.random() * 3) | 0]];
     for (const e of events) {
       const prev = cues[cues.length - 1];
-      cues.push(e === "S" ? (prev === "shape" ? "colour" : "shape") : prev);
+      if (e === "S") {
+        const others = RULES.filter((r) => r !== prev);
+        cues.push(others[(Math.random() * others.length) | 0]);
+      } else {
+        cues.push(prev);
+      }
     }
     return cues;
   }
@@ -72,16 +85,16 @@ window.Experiment = (function () {
   /* A block: `n` presented trials. The first is unclassified (no predecessor).
      Stimulus combinations are balanced within each condition, which also
      balances congruency: exactly 2 of the 4 combinations are congruent. */
-  function buildBlock({ n, switchRate = 0.5, mapping, blockIndex = 0 }) {
+  function buildBlock({ n, switchRate = 0.5, mapping, blockIndex = 0, startRule = null }) {
     const switches = Math.round((n - 1) * switchRate);
-    const cues = cueSequence(n, switches);
+    const cues = cueSequence(n, switches, startRule);
     const classified = cues.length - 1;
     const nSwitch = cues.slice(1).filter((c, i) => c !== cues[i]).length;
     const nRepeat = classified - nSwitch;
 
     const stimFor = (count) => {
       const out = [];
-      const perCombo = Math.floor(count / 4);
+      const perCombo = Math.floor(count / COMBOS.length);
       for (let i = 0; i < perCombo; i++) for (const c of COMBOS) out.push(c);
       let rest = count - out.length;
       const extras = shuffle(COMBOS);
@@ -98,10 +111,10 @@ window.Experiment = (function () {
       const cue = cues[i];
       const prevCue = i === 0 ? null : cues[i - 1];
       const condition = i === 0 ? "initial" : cue === prevCue ? "repeat" : "switch";
-      const stim = condition === "switch" ? switchStims[si++] : condition === "repeat" ? repeatStims[ri++] : COMBOS[(Math.random() * 4) | 0];
+      const stim = condition === "switch" ? switchStims[si++] : condition === "repeat" ? repeatStims[ri++] : COMBOS[(Math.random() * COMBOS.length) | 0];
       trials.push({
         blockIndex, index: i + 1, cue, prevCue, condition,
-        shape: stim.shape, colour: stim.colour,
+        shape: stim.shape, colour: stim.colour, size: stim.size,
         congruent: congruent(mapping, stim),
         correctKey: keyFor(mapping, cue, stim),
         response: null, correct: null, rt: null,
@@ -140,7 +153,7 @@ window.Experiment = (function () {
   }
 
   function paintStim(trial) {
-    el.stim.className = "field__stim field__stim--" + trial.shape;
+    el.stim.className = "field__stim field__stim--" + trial.shape + (trial.size === "small" ? " field__stim--small" : "");
     el.stim.style.background = trial.colour === "blue" ? "var(--blue)" : "var(--orange)";
     el.stim.hidden = false;
   }
@@ -308,9 +321,19 @@ window.Experiment = (function () {
       accuracy: accOf(all), accuracySwitch: accSw, accuracyRepeat: accRp,
       accuracyCost: accSw != null && accRp != null ? accSw - accRp : null,
       speedAccuracyFlag: ci && ci.point > 0 && accSw != null && accRp != null && accSw < accRp,
+      byRule: byRule(usable),
       lowAccuracy: (accSw != null && accSw < 0.8) || (accRp != null && accRp < 0.8),
       enough: sw.length >= 15 && rp.length >= 15
     };
+  }
+
+  function byRule(usable) {
+    const out = {};
+    for (const r of RULES) {
+      const rts = usable.filter((t) => t.cue === r).map((t) => t.rt);
+      out[r] = { n: rts.length, mean: Stats.mean(rts) };
+    }
+    return out;
   }
 
   function accOf(trials) {
@@ -319,5 +342,5 @@ window.Experiment = (function () {
     return trials.filter((t) => t.correct).length / trials.length;
   }
 
-  return { TIMING, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS };
+  return { TIMING, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
 })();

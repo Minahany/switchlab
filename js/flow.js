@@ -5,12 +5,12 @@ window.Flow = (function () {
   const esc = Views.esc;
   const S = window.App.S;
 
-  const BLOCK_N = 24, PRACTICE_N = 10, BASELINE_BLOCKS = 3;
+  const BLOCK_N = 17, PRACTICE_N = 10, BASELINE_BLOCKS = 3;
 
   function cueLabel() {
     return I18N.lang === "ar"
-      ? { shape: "الشكل", colour: "اللون" }
-      : { shape: "SHAPE", colour: "COLOUR" };
+      ? { shape: "الشكل", colour: "اللون", size: "الحجم" }
+      : { shape: "SHAPE", colour: "COLOUR", size: "SIZE" };
   }
 
   function paramsFor(condition) {
@@ -106,7 +106,7 @@ window.Flow = (function () {
 
     if (S.stage === "prediction") {
       const p = paramsFor(S.plan.condition);
-      const trials = Experiment.buildBlock({ n: BLOCK_N, switchRate: p.switchRate, mapping: S.mapping, blockIndex: 99 });
+      const trials = Experiment.buildBlock({ n: BLOCK_N, switchRate: p.switchRate, mapping: S.mapping, blockIndex: 99, startRule: S.plan && S.plan.rule });
       const res = await Experiment.runBlock(trials, {
         label: T("ai.running"), cueLabel: cueLabel(), paramsLabel: p.label, cueMs: p.cueMs
       });

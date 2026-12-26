@@ -148,7 +148,8 @@ html[dir="rtl"] .hero__meta{ font-family:"IBM Plex Sans Arabic",var(--sans); let
 .app__stage{ min-height:240px; display:grid; place-items:center; position:relative; padding:8px 16px; }
 .app__cue{ font-family:var(--mono); font-size:12px; letter-spacing:.22em; color:var(--field-dim); text-transform:uppercase; position:absolute; top:18px; inset-inline:0; text-align:center; }
 html[dir="rtl"] .app__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic",var(--sans); }
-.app__stim{ width:96px; height:96px; }
+.app__stim{ width:128px; height:128px; }
+.app__stim--small{ transform:scale(.5625); }
 .app__stim--circle{ border-radius:50%; }
 .app__stim--square{ border-radius:6px; }
 .app__legend{ direction:ltr; display:flex; justify-content:space-between; gap:12px; padding:14px 18px; border-block-start:1px solid var(--field-rule); font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--field-dim); text-transform:uppercase; }
@@ -205,7 +206,8 @@ html[dir="rtl"] .app__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic",
 .field__fix{ font-family:var(--mono); font-size:26px; color:var(--field-dim); }
 .field__cue{ position:absolute; top:12%; inset-inline:0; text-align:center; font-family:var(--mono); font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--field-dim); }
 html[dir="rtl"] .field__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic",var(--sans); font-size:14px; }
-.field__stim{ width:96px; height:96px; }
+.field__stim{ width:128px; height:128px; }
+.field__stim--small{ transform:scale(.5625); }
 .field__stim--circle{ border-radius:50%; }
 .field__stim--square{ border-radius:6px; }
 .field__note{ position:absolute; inset-block-end:12%; inset-inline:0; text-align:center; font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--field-dim); }

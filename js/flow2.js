@@ -188,7 +188,7 @@
       experiment: "SWITCHLAB task-switching",
       startedAt: S.startedAt ? S.startedAt.toISOString() : null,
       mapping: S.mapping,
-      design: { fixationMs: 500, cueMs: 500, maxResponseMs: 2500, blankMs: 350, trialsPerBlock: 24, baselineBlocks: 3 },
+      design: { fixationMs: 500, cueMs: 500, maxResponseMs: 2500, blankMs: 350, trialsPerBlock: 17, baselineBlocks: 3 },
       baseline: a ? {
         counts: a.counts, meanSwitch: a.meanSwitch, meanRepeat: a.meanRepeat,
         switchCost: a.ci, accuracy: { switch: a.accuracySwitch, repeat: a.accuracyRepeat },

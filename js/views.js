@@ -99,6 +99,12 @@ window.Views = (function () {
   }
 
   function start(mapping) {
+    const pairSize = (key, value, label) => `
+      <div class="pair">
+        <kbd>${esc(key)}</kbd>
+        <span class="swatch" style="background:var(--ink);transform:scale(${value === "small" ? 0.55 : 1})"></span>
+        <span>${esc(label)}</span>
+      </div>`;
     const pair = (key, kind, value, label) => `
       <div class="pair">
         <kbd>${esc(key)}</kbd>
@@ -135,6 +141,16 @@ window.Views = (function () {
               <div class="rulecard__pairs">
                 ${pair(mapping.colour.blue, "colour", "blue", T("start.pairColourBlue"))}
                 ${pair(mapping.colour.orange, "colour", "orange", T("start.pairColourOrange"))}
+              </div>
+            </div>
+            <div class="rulecard">
+              <div class="rulecard__top">
+                <div class="h3">${esc(T("start.sizeTitle"))}</div>
+                <span class="chip">${esc(I18N.lang === "ar" ? "الحجم" : "SIZE")}</span>
+              </div>
+              <div class="rulecard__pairs">
+                ${pairSize(mapping.size.small, "small", T("start.pairSizeSmall"))}
+                ${pairSize(mapping.size.large, "large", T("start.pairSizeLarge"))}
               </div>
             </div>
           </div>

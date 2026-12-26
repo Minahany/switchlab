@@ -70,10 +70,11 @@
       hint.hidden = true;
       stim.hidden = true;
       cue.hidden = true;
-      const useShape = Math.random() < 0.5;
+      const rule = Experiment.RULES[(Math.random() * 3) | 0];
       const shape = Math.random() < 0.5 ? "circle" : "square";
       const colour = Math.random() < 0.5 ? "blue" : "orange";
-      const key = useShape ? mapping.shape[shape] : mapping.colour[colour];
+      const size = Math.random() < 0.5 ? "small" : "large";
+      const key = Experiment.keyFor(mapping, rule, { shape, colour, size });
       const fix = document.createElement("div");
       fix.className = "field__fix";
       fix.textContent = "+";
@@ -82,11 +83,12 @@
       document.getElementById("ha-hint").parentElement.appendChild(fix);
       setTimeout(() => {
         fix.remove();
-        cue.textContent = useShape ? (I18N.lang === "ar" ? "الشكل" : "SHAPE") : (I18N.lang === "ar" ? "اللون" : "COLOUR");
+        const LABEL = { shape: ["SHAPE", "الشكل"], colour: ["COLOUR", "اللون"], size: ["SIZE", "الحجم"] };
+        cue.textContent = (LABEL[rule] || LABEL.shape)[I18N.lang === "ar" ? 1 : 0];
         cue.hidden = false;
         setTimeout(() => {
           cue.hidden = true;
-          stim.className = "app__stim app__stim--" + shape;
+          stim.className = "app__stim app__stim--" + shape + (size === "small" ? " app__stim--small" : "");
           stim.style.background = colour === "blue" ? "var(--blue)" : "var(--orange)";
           stim.hidden = false;
           const onset = performance.now();
