@@ -166,7 +166,7 @@
                 ${S.prediction && S.predictionAnalysis && S.predictionAnalysis.ci
                   ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.measuredLabel"))}</span><span class="specs__v mono"><bdi dir="ltr">${(Math.round(S.predictionAnalysis.ci.lo * 10) / 10).toFixed(1)} – ${(Math.round(S.predictionAnalysis.ci.hi * 10) / 10).toFixed(1)}</bdi> ${esc(T("common.ms"))}</span></div>`
                   : ""}
-                ${p.source === "rule" ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.source === "rule" ? (p.reason || "—") : reasonText())}</span></div>` : (reasonText() ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(reasonText())}</span></div>` : "")}
+                ${reasonText() ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(reasonText())}</span></div>` : ""}
               </div>
               ${p.wide ? `<p class="notice mt16">${esc(T("ai.wideNote"))}</p>` : ""}
               <p class="small muted mt16">${esc(T("ai.wordingNote"))}</p>
@@ -201,7 +201,7 @@
                 <div class="specs mt24">
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.planTitle"))}</span><span class="specs__v">${esc(F("ai.conditionName." + p.condition))}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.ruleTitle"))}</span><span class="specs__v">${esc((T("ai.ruleName") && T("ai.ruleName")[p.rule]) || p.rule || "—")}</span></div>
-                  <div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>
+                  <div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(reasonText())}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.persistence"))}</span><span class="specs__v mono">${(Math.round(base * 10) / 10).toFixed(1)} ${esc(T("common.ms"))}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.prior"))}</span><span class="specs__v mono">${PRIOR} ${esc(T("common.ms"))}</span></div>
                 </div>
