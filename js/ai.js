@@ -13,6 +13,7 @@ window.AI = (function () {
     '{"interpretation":"<=80 words","condition":"cue200|cue1000|switch75|switch25","rule":"shape|colour|size","reason":"<=25 words","predictedLow":number,"predictedHigh":number}',
     "The interpretation describes the measured numbers, not the person.",
     "Never mention diagnosis, disorders, intelligence, ability, brain structure, ADHD or impairment.",
+    "condition must be exactly one of these four strings: cue200, cue1000, switch75, switch25. rule must be exactly one of: shape, colour, size.",
     "Pick the condition whose literature-backed effect best tests this participant's switch cost:",
     "cue200 = shorter preparation, expected larger cost; cue1000 = longer preparation, expected smaller cost;",
     "switch75 = more switching, harder; switch25 = less switching, easier.",

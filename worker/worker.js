@@ -31,6 +31,20 @@ function json(body, status, origin) {
   });
 }
 
+const CONDITIONS = ["cue200", "cue1000", "switch75", "switch25"];
+const RULES = ["shape", "colour", "size"];
+
+/* Models drift on enumerated fields. Repair the two menu fields here, without
+   touching the model's wording, so a valid plan is not thrown away. */
+function normalise(p) {
+  if (!p || typeof p !== "object") return p;
+  const c = String(p.condition || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  p.condition = CONDITIONS.find((x) => c.includes(x)) || "cue200";
+  const r = String(p.rule || "").toLowerCase();
+  p.rule = RULES.find((x) => r.includes(x)) || "shape";
+  return p;
+}
+
 function extractJson(text) {
   if (!text) return null;
   let s = String(text).trim();
@@ -62,7 +76,7 @@ async function runModel(env, system, payload) {
       const out = await env.AI.run(model, { messages, max_tokens: 420, temperature: 0.2 });
       const text = textOf(out);
       const parsed = extractJson(text);
-      if (parsed) return { model, parsed, text };
+      if (parsed) return { model, parsed: normalise(parsed), text };
       errs.push(model + ": unparseable output <<" + String(text).slice(0, 100) + ">>");
     } catch (err) {
       errs.push(model + ": " + String((err && err.message) || err).slice(0, 90));
