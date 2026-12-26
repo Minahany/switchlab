@@ -269,12 +269,12 @@ window.EN = {
     lead: "SWITCHLAB is a four-minute task-switching experiment with an AI layer that has to commit before it can see the answer.",
     body: [
       "It was built for the NeuroAI Hackathon: neuroscience and AI in one working thing, not a deck about both. The neuroscience is a standard task-switching paradigm with a real exclusion pipeline and a bootstrap interval. The AI is a small model behind a server-side proxy, given structured numbers and a fixed menu of conditions, with its prediction sealed before the block it describes exists.",
-      "Everything runs in the browser. There is no account, no database, and no server that stores your trials. The only outbound request is the summary payload shown on the AI screen, sent to a Cloudflare Worker that holds the model key.",
+      "The experiment's numbers are computed in the browser. There is no account, no database, and no server that stores your trials. The one exception is the model's prediction: the summary payload shown on the AI screen goes to a Cloudflare Worker that holds the model key, and it is the only thing that leaves your browser.",
       "This is a demo of the idea. A real version would need many more trials, norms collected properly, and a model evaluated across many participants rather than one visitor at a time."
     ],
     builder: "Built by Mina Hany, founder and developer, with help from AI tools.",
     stackTitle: "What it is made of",
-    stack: ["Plain HTML, CSS and JavaScript — no framework, no build step.", "Self-hosted IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono.", "Cloudflare Workers AI behind a proxy; no key in the page.", "Static hosting on GitHub Pages. Every number computed client-side."],
+    stack: ["Plain HTML, CSS and JavaScript — no framework, no build step.", "Self-hosted IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono.", "Cloudflare Workers AI behind a proxy; no key in the page.", "Static hosting on GitHub Pages. The experiment's numbers are computed client-side; the model's prediction is the one exception."],
     repo: "Source on GitHub"
   },
   toast: {
