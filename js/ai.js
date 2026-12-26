@@ -13,6 +13,7 @@ window.AI = (function () {
     '{"interpretation":"<=80 words","condition":"cue200|cue1000|switch75|switch25","rule":"shape|colour|size","reason":"<=25 words","predictedLow":number,"predictedHigh":number}',
     "The payload gives difference.sign, difference.direction and difference.point. Never state a direction that contradicts them: if the sign is negative, say switch trials were faster and the switch cost is negative; if positive, say slower and positive. Never say increase when the sign is negative.",
     "The interpretation must contain one sentence explaining the gap between your predicted interval and the measured difference: quote the measured difference and say why your prediction still sits where it does (a single short block is noisy, and the usual range is given in the payload).",
+    "If difference.point falls outside predictedLow..predictedHigh, say plainly that the interval missed the measured value, and never claim the measurement landed inside the interval.",
     "The interpretation describes the measured numbers, not the person.",
     "Never mention diagnosis, disorders, intelligence, ability, brain structure, ADHD or impairment. Never use the words significant or significance: this page runs no significance test. Say the two are close, or that there is no clear difference.",
     "condition must be exactly one of these four strings: cue200, cue1000, switch75, switch25. rule must be exactly one of: shape, colour, size.",
@@ -165,7 +166,7 @@ window.AI = (function () {
     };
   }
 
-  const AR_NOTE = "اكتب التفسير والسبب بالعربية الفصحى فقط، ولا تكتب أي جملة إنجليزية. استخدم هذه المصطلحات: محاولة تبديل، محاولة تكرار، كلفة التبديل، زمن التحضير، زمن الاستجابة، مجال الثقة. مثال صحيح: «كان متوسط زمن الاستجابة في محاولات التبديل 188 مللي ثانية، وفي محاولات التكرار 191 مللي ثانية، فالفرق -3 مللي ثانية، أي أن التبديل كان أسرع وكلفة التبديل سالبة». ومثال ثانٍ: «توقعي كان بين 40 و80 مللي ثانية، والقياس -3، والفجوة متوقعة لأن الجولة الواحدة قصيرة وضوضاءها عالية». استخدم وحدة «مللي ثانية» لكل الأزمنة، ولا تستخدم النسبة المئوية أبدًا. ";
+  const AR_NOTE = "اكتب التفسير والسبب بالعربية الفصحى فقط، ولا تكتب أي جملة إنجليزية. استخدم هذه المصطلحات: محاولة تبديل، محاولة تكرار، كلفة التبديل، زمن التحضير، زمن الاستجابة، مجال الثقة. مثال صحيح: «كان متوسط زمن الاستجابة في محاولات التبديل 188 مللي ثانية، وفي محاولات التكرار 191 مللي ثانية، فالفرق -3 مللي ثانية، أي أن التبديل كان أسرع وكلفة التبديل سالبة». ومثال ثانٍ: «توقعي كان بين 40 و80 مللي ثانية، والقياس -3، والفجوة متوقعة لأن الجولة الواحدة قصيرة وضوضاءها عالية». استخدم وحدة «مللي ثانية» لكل الأزمنة، ولا تستخدم النسبة المئوية أبدًا. ومثال ثالث: «توقعي كان بين 40 و80 مللي ثانية والقياس 0، فالمجال لم يغطِ القيمة المقيسة، والفجوة متوقعة لأن الجولة القصيرة مليئة بالضوضاء». إذا كانت القيمة المقيسة خارج مجالك فقل إن المجال لم يغطِها، ولا تقل أبدًا إنها داخل النطاق. ";
 
   function systemFor() {
     return I18N.lang === "ar" ? AR_NOTE + SYSTEM_PROMPT : SYSTEM_PROMPT;
