@@ -43,18 +43,40 @@
             <p class="mt16 mono small" id="ai-wait">${esc(T("common.loading"))}…</p>
           </div></div>
         </div>`;
-      const res = await AI.ask(payload);
-      const plan = res.ok ? Object.assign({ source: "ai" }, res.plan) : AI.rulePlan(S.analysis);
+      const choose = await AI.askChoose(payload);
+      const predict = choose.ok ? await AI.askPredict(payload, choose.condition) : null;
+      const rulePick = AI.rulePlan(S.analysis);
+      let plan;
+      if (choose.ok) {
+        const m = AI.MENU.filter((x) => x.id === choose.condition)[0] || {};
+        const base = S.analysis.ci ? S.analysis.ci.point : 0;
+        const got = !!(predict && predict.ok);
+        const range = AI.rangeFrom(base, got ? predict.shift : 0, got ? predict.band : 80);
+        plan = {
+          condition: choose.condition, cueMs: m.cueMs, switchRate: m.switchRate, rule: rulePick.rule,
+          predictedLow: range.lo, predictedHigh: range.hi, predictedPoint: range.point,
+          shift: got ? predict.shift : null, band: got ? predict.band : 80,
+          wide: !got, reading: AI.pageReadingOf() || "near_zero",
+          source: "ai", reason: choose.reason
+        };
+      } else {
+        plan = rulePick;
+      }
       S.ai = {
-        payload, model: res.ok ? (res.model || "cloudflare workers ai") : "no model",
-        latency: res.latency, at: res.at || new Date(),
-        ok: !!res.ok, why: res.why || null, retried: !!res.retried,
-        raw: res.raw || null, readingFromPage: !!res.readingFromPage
+        payload,
+        model: choose.model || (predict && predict.model) || "no model",
+        latency: (choose.latency || 0) + ((predict && predict.latency) || 0),
+        at: new Date(),
+        ok: !!choose.ok,
+        why: !choose.ok ? choose.why : (predict && !predict.ok ? predict.why : null),
+        retried: !!(choose.retried || (predict && predict.retried)),
+        raw: [choose.raw, predict && predict.raw].filter(Boolean).join("\n"),
+        steps: { choose: { ok: !!choose.ok, why: choose.why || null }, predict: { ok: !!(predict && predict.ok), why: (predict && predict.why) || null } }
       };
       S.plan = plan;
       S.plan.sentence = AI.sentence(plan, S.analysis, F, { withPrediction: false });
       S.committedAt = new Date();
-      if (!res.ok) window.App.toast(T("toast.offline"));
+      if (!choose.ok) window.App.toast(T("toast.offline"));
       window.App.render();
       return;
     }
@@ -130,6 +152,7 @@
                      <div class="specs__row"><span class="specs__k">${esc(T("ai.ruleTitle"))}</span><span class="specs__v">${esc((T("ai.ruleName") && T("ai.ruleName")[p.rule]) || p.rule || "—")}</span></div>`}
                 ${p.source === "rule" ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>` : ""}
               </div>
+              ${p.wide ? `<p class="notice mt16">${esc(T("ai.wideNote"))}</p>` : ""}
               <p class="small muted mt16">${esc(T("ai.wordingNote"))}</p>
               <details class="jsonbox mt16">
                 <summary>${esc(T("ai.rawReply"))}</summary>

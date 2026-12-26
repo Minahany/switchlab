@@ -6,19 +6,31 @@ window.AI = (function () {
   const CONDITIONS = ["cue200", "cue1000", "switch75", "switch25"];
   const RULE_MENU = ["shape", "colour", "size"];
 
-  const SYSTEM_PROMPT = [
-    "You are the planning component of a three-task switching experiment: shape, colour and size share two response keys.",
-    "You receive measured summary statistics from one participant, as JSON. difference.point is that participant's measured switch cost in ms.",
-    "Reply with JSON only. No sentences, no explanation, no advice. Exact shape:",
-    '{"plan":{"cueMs":200|1000,"switchRate":0.25|0.75,"rule":"shape|colour|size"},"prediction":{"shift":number,"band":number},"reading":"near_zero|positive|negative|unstable"}',
-    "prediction.shift is a DIFFERENCE between two conditions, not a reaction time. It is the change you expect in the switch cost for the next block, in ms, relative to the measured baseline: positive if the next block's cost will be higher than the baseline, negative if lower. A switch cost usually falls between -50 and +150 ms and in short blocks it sits close to zero; a raw reaction time is around 200 to 400 ms and is never an acceptable answer here.",
-    "prediction.band is half the width of your predicted interval, between 10 and 80 ms. The page builds the interval as baseline + shift, plus or minus band, so a shift of 200 produces a prediction of a reaction time, which is wrong.",
-    "reading classifies the measured baseline difference: near_zero when difference.ciIncludesZero is true; positive when the point is above zero and the interval excludes zero; negative when it is below zero and the interval excludes zero; unstable only when the interval is wider than 150 ms.",
-    "plan picks the condition that best tests this participant's switch cost: cueMs 200 is shorter preparation and a larger cost is expected; cueMs 1000 is longer preparation and a smaller cost is expected; switchRate 0.75 is more switching and harder; switchRate 0.25 is less switching and easier. 500 and 0.5 are the baseline values.",
-    "plan.rule is the dimension the next block opens with: shape, colour or size. Choose the one where the per-rule means suggest preparation matters most.",
-    "plan must name a test condition: cueMs 200 or 1000, and switchRate 0.25 or 0.75. 500 and 0.5 are the baseline values in the payload; returning them is rejected.",
-    "Your shift must follow from the plan you chose. cue200 and switch75 are the harder conditions, so you expect a larger switch cost than the baseline: a positive shift. cue1000 and switch25 are the easier conditions, so a smaller cost: a negative shift. A shift of zero is never a prediction.",
-    "The page writes its own sentence from your reading and numbers. Never write that sentence yourself."
+  const MENU = [
+    { id: "cue200", cueMs: 200, switchRate: 0.5, tests: "cue shown for 200 ms instead of 500: shorter preparation, a larger switch cost is expected" },
+    { id: "cue1000", cueMs: 1000, switchRate: 0.5, tests: "cue shown for 1000 ms: longer preparation, a smaller switch cost is expected" },
+    { id: "switch75", cueMs: 500, switchRate: 0.75, tests: "75% of trials switch: more switching, harder, a larger cost is expected" },
+    { id: "switch25", cueMs: 500, switchRate: 0.25, tests: "25% of trials switch: less switching, easier, a smaller cost is expected" }
+  ];
+
+  const CHOOSE_PROMPT = [
+    "You are the planning component of a three-task switching experiment.",
+    "You receive the measured baseline statistics of one participant and a menu of four test conditions.",
+    "Pick the one condition whose effect best tests this participant's switch cost.",
+    "Reply with JSON only, no prose:",
+    '{"condition":"cue200|cue1000|switch75|switch25","reason":"<=20 words"}',
+    "condition must be exactly one id from the menu you were given. The baseline condition is not on the menu and cannot be chosen.",
+    "reason names the evidence in the payload that decided it."
+  ].join(" ");
+
+  const PREDICT_PROMPT = [
+    "You are the prediction component of a three-task switching experiment.",
+    "You receive the measured baseline statistics of one participant and the condition that was chosen for the next block.",
+    "Predict the switch cost of that block. Reply with JSON only, no prose:",
+    '{"shift":number,"band":number}',
+    "shift is the change from the measured baseline cost, in ms, between -100 and 100: positive if the next block should cost more than the baseline, negative if less.",
+    "A switch cost is a difference between two conditions, usually between -50 and +150 ms. A raw reaction time is 200 to 400 ms and is never a valid answer here.",
+    "band is half the width of the interval you are willing to commit to, between 10 and 80 ms."
   ].join(" ");
 
   function payloadFrom(analysis, session) {
@@ -81,6 +93,27 @@ window.AI = (function () {
           }
         : null,
       baselineCondition: { cueMs: 500, switchRate: 0.5, note: "the block you predict is NOT this one; never return 500 or 0.5 as the plan" }
+    };
+  }
+
+  function choosePayloadFrom(payload) {
+    return {
+      v: 1,
+      experiment: payload.experiment,
+      target: "pick one test condition for the next block",
+      baseline: payload.rts ? { rts: payload.rts, difference: payload.difference, accuracy: payload.accuracy, byRule: payload.byRule, counts: payload.counts } : null,
+      menu: MENU.map((m) => ({ id: m.id, cueMs: m.cueMs, switchRate: m.switchRate, tests: m.tests }))
+    };
+  }
+
+  function predictPayloadFrom(payload, condition) {
+    const m = MENU.filter((x) => x.id === condition)[0];
+    return {
+      v: 1,
+      experiment: payload.experiment,
+      target: "predict the switch cost of the next block, as a change from the baseline",
+      baseline: payload.rts ? { rts: payload.rts, difference: payload.difference } : null,
+      chosen: m ? { id: m.id, cueMs: m.cueMs, switchRate: m.switchRate, tests: m.tests } : { id: condition }
     };
   }
 
@@ -213,36 +246,21 @@ window.AI = (function () {
     return !!reading && reading !== own;
   }
 
-  function validate(raw) {
+  function validateChoose(raw) {
     if (!raw || typeof raw !== "object") return { ok: false, why: "not an object" };
-    const plan = raw.plan || {};
-    const pred = raw.prediction || {};
-    const cueMs = Number(plan.cueMs);
-    const switchRate = Number(plan.switchRate);
-    if ([200, 1000].indexOf(cueMs) === -1) return { ok: false, why: "cueMs not in menu" };
-    if ([0.25, 0.75].indexOf(switchRate) === -1) return { ok: false, why: "switchRate not in menu" };
-    const rule = String(plan.rule || "").trim().toLowerCase();
-    if (RULE_MENU.indexOf(rule) === -1) return { ok: false, why: "rule not in menu" };
-    const shift = Number(pred.shift), band = Number(pred.band);
+    const id = String(raw.condition || "").trim().toLowerCase();
+    if (!MENU.some((m) => m.id === id)) return { ok: false, why: "condition not in menu" };
+    const reason = String(raw.reason || "").trim().slice(0, 200);
+    return { ok: true, condition: id, reason };
+  }
+
+  function validatePredict(raw) {
+    if (!raw || typeof raw !== "object") return { ok: false, why: "not an object" };
+    const shift = Number(raw.shift), band = Number(raw.band);
     if (!isFinite(shift) || !isFinite(band)) return { ok: false, why: "prediction needs a numeric shift and band" };
     if (shift < -100 || shift > 100) return { ok: false, why: "shift is outside -100 to 100 ms" };
     if (band < 10 || band > 80) return { ok: false, why: "band is outside 10 to 80 ms" };
-    const a = window.SL && window.SL.analysis;
-    const base = a && a.ci ? a.ci.point : 0;
-    const range = rangeFrom(base, shift, band);
-    const lo = range.lo, hi = range.hi, point = range.point;
-    const reading = String(raw.reading || "").trim().toLowerCase();
-    if (READINGS.indexOf(reading) === -1) return { ok: false, why: "reading not in menu" };
-    const out = {
-      condition: conditionFrom(cueMs, switchRate),
-      rule, cueMs, switchRate,
-      predictedLow: lo, predictedHigh: hi, predictedPoint: point, shift: Math.round(shift), band: Math.round(band),
-      reading, source: "model"
-    };
-    /* The model's reading is kept exactly as returned. If it disagrees with the
-       numbers the page shows both, and says so on the card. */
-    out.readingConflicts = readingConflicts(reading, window.SL && window.SL.analysis ? window.SL.analysis.ci : null);
-    return { ok: true, plan: out };
+    return { ok: true, shift: Math.round(shift), band: Math.round(band) };
   }
 
   function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
@@ -305,39 +323,58 @@ window.AI = (function () {
     return SYSTEM_PROMPT;
   }
 
-  async function ask(payload) {
+  async function callWorker(system, payload, timeoutMs) {
     const started = performance.now();
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
-    const send = (system, signal) => fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ promptVersion: 2, lang: "en", system, payload }),
-      signal
-    });
+    const timer = setTimeout(() => controller.abort(), timeoutMs || 20000);
     try {
-      const res = await send(systemFor(), controller.signal);
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ promptVersion: 3, lang: "en", system, payload }),
+        signal: controller.signal
+      });
       const latency = Math.round(performance.now() - started);
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!res.ok) return { ok: false, why: "HTTP " + res.status, latency };
       const data = await res.json();
-      const model = data.model || "unknown model";
-      const first = validate(data.result || data);
-      if (first.ok) return { ok: true, plan: first.plan, model, latency, at: new Date(), raw: data.raw || null };
-      /* one re-ask, then the page's own reading if the plan itself is usable */
-      const c2 = new AbortController();
-      const t2 = setTimeout(() => c2.abort(), 15000);
-      const res2 = await send(systemFor() + " Your previous reply broke a rule (" + first.why + "). Fix it and reply with the JSON object only.", c2.signal);
-      clearTimeout(t2);
-      if (!res2.ok) throw new Error("HTTP " + res2.status);
-      const data2 = await res2.json();
-      const second = validate(data2.result || data2);
-      if (second.ok) return { ok: true, plan: second.plan, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, raw: data2.raw || null };
-      return { ok: false, why: second.why, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), raw: data2.raw || null };
+      return { ok: true, result: data.result || data, raw: data.raw || null, model: data.model || "unknown model", latency };
     } catch (err) {
-      return { ok: false, why: err && err.message ? err.message : "request failed", latency: Math.round(performance.now() - started), at: new Date() };
+      return { ok: false, why: err && err.message ? err.message : "request failed", latency: Math.round(performance.now() - started) };
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async function askChoose(payload) {
+    const first = await callWorker(CHOOSE_PROMPT, choosePayloadFrom(payload), 20000);
+    if (first.ok) {
+      const v = validateChoose(first.result);
+      if (v.ok) return { ok: true, condition: v.condition, reason: v.reason, model: first.model, latency: first.latency, raw: first.raw };
+    }
+    const why = first.ok ? validateChoose(first.result).why : first.why;
+    const second = await callWorker(CHOOSE_PROMPT + " Your previous reply broke a rule (" + why + "). Reply with the JSON object only.", choosePayloadFrom(payload), 15000);
+    if (second.ok) {
+      const v = validateChoose(second.result);
+      if (v.ok) return { ok: true, condition: v.condition, reason: v.reason, model: second.model, latency: second.latency, raw: second.raw, retried: true };
+      return { ok: false, why: v.why, model: second.model, latency: second.latency, raw: second.raw };
+    }
+    return { ok: false, why: second.why, latency: second.latency };
+  }
+
+  async function askPredict(payload, condition) {
+    const first = await callWorker(PREDICT_PROMPT, predictPayloadFrom(payload, condition), 20000);
+    if (first.ok) {
+      const v = validatePredict(first.result);
+      if (v.ok) return { ok: true, shift: v.shift, band: v.band, model: first.model, latency: first.latency, raw: first.raw };
+    }
+    const why = first.ok ? validatePredict(first.result).why : first.why;
+    const second = await callWorker(PREDICT_PROMPT + " Your previous reply broke a rule (" + why + "). Reply with the JSON object only.", predictPayloadFrom(payload, condition), 15000);
+    if (second.ok) {
+      const v = validatePredict(second.result);
+      if (v.ok) return { ok: true, shift: v.shift, band: v.band, model: second.model, latency: second.latency, raw: second.raw, retried: true };
+      return { ok: false, why: v.why, model: second.model, latency: second.latency, raw: second.raw };
+    }
+    return { ok: false, why: second.why, latency: second.latency };
   }
 
   /* Verdict from three pre-written outcomes. */
@@ -374,5 +411,5 @@ window.AI = (function () {
     console.error("SWITCHLAB sentence self-check error:", e);
   }
 
-  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck, rangeFrom, readingConflicts };
+  return { WORKER_URL, CHOOSE_PROMPT, PREDICT_PROMPT, MENU, CONDITIONS, payloadFrom, askChoose, askPredict, rulePlan, verdict, readTally, addTally, validateChoose, validatePredict, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck, rangeFrom, readingConflicts };
 })();
