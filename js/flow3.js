@@ -166,7 +166,7 @@
                 ${S.prediction && S.predictionAnalysis && S.predictionAnalysis.ci
                   ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.measuredLabel"))}</span><span class="specs__v mono"><bdi dir="ltr">${(Math.round(S.predictionAnalysis.ci.lo * 10) / 10).toFixed(1)} – ${(Math.round(S.predictionAnalysis.ci.hi * 10) / 10).toFixed(1)}</bdi> ${esc(T("common.ms"))}</span></div>`
                   : ""}
-                ${p.source === "rule" ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>` : (reasonText() ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(reasonText())}</span></div>` : "")}
+                ${p.source === "rule" ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.source === "rule" ? (p.reason || "—") : reasonText())}</span></div>` : (reasonText() ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(reasonText())}</span></div>` : "")}
               </div>
               ${p.wide ? `<p class="notice mt16">${esc(T("ai.wideNote"))}</p>` : ""}
               <p class="small muted mt16">${esc(T("ai.wordingNote"))}</p>
@@ -202,7 +202,7 @@
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.planTitle"))}</span><span class="specs__v">${esc(F("ai.conditionName." + p.condition))}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.ruleTitle"))}</span><span class="specs__v">${esc((T("ai.ruleName") && T("ai.ruleName")[p.rule]) || p.rule || "—")}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>
-                  <div class="specs__row"><span class="specs__k">${esc(T("ai.persistence"))}</span><span class="specs__v mono">${base} ${esc(T("common.ms"))}</span></div>
+                  <div class="specs__row"><span class="specs__k">${esc(T("ai.persistence"))}</span><span class="specs__v mono">${(Math.round(base * 10) / 10).toFixed(1)} ${esc(T("common.ms"))}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.prior"))}</span><span class="specs__v mono">${PRIOR} ${esc(T("common.ms"))}</span></div>
                 </div>
                 <p class="small muted mt16">${esc(F("ai.committed", clock(S.committedAt)))}</p>
@@ -219,7 +219,7 @@
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (Math.abs(base) / 400) * 100)}%"></span></span></div>
                 <div class="bar"><span class="bar__name">${esc(T("ai.prior"))}</span><span class="bar__val">${PRIOR} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (PRIOR / 400) * 100)}%"></span></span></div>
-                <div class="bar"><span class="bar__name">${esc(T("ai.predictTitle"))}</span><span class="bar__val">${p.predictedLow}–${p.predictedHigh} ${esc(T("common.ms"))}</span>
+                <div class="bar"><span class="bar__name">${esc(T("ai.predictTitle"))}</span><span class="bar__val">${esc(F("ai.range", p.predictedLow, p.predictedHigh))} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__band" style="inset-inline-start:${Math.min(100, (p.predictedLow / 400) * 100)}%;width:${Math.max(1, ((p.predictedHigh - p.predictedLow) / 400) * 100)}%"></span></span></div>
               </div>
               <div class="axis"><span>0</span><span>400 ${esc(T("common.ms"))}</span></div>
@@ -267,7 +267,7 @@
               <div class="bars">
                 <div class="bar"><span class="bar__name">${esc(T("ai.predictTitle"))}</span><span class="bar__val">${esc(F("ai.range", p.predictedLow, p.predictedHigh))} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__band" style="inset-inline-start:${Math.max(0, (p.predictedLow / maxVal) * 100)}%;width:${Math.max(1, ((p.predictedHigh - p.predictedLow) / maxVal) * 100)}%"></span></span></div>
-                <div class="bar"><span class="bar__name">${esc(T("ai.persistence"))}</span><span class="bar__val">${Math.round(base)} ${esc(T("common.ms"))}</span>
+                <div class="bar"><span class="bar__name">${esc(T("ai.persistence"))}</span><span class="bar__val">${(Math.round(base * 10) / 10).toFixed(1)} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (Math.abs(base) / maxVal) * 100)}%"></span></span></div>
                 <div class="bar"><span class="bar__name">${esc(T("ai.prior"))}</span><span class="bar__val">${PRIOR} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (PRIOR / maxVal) * 100)}%"></span></span></div>

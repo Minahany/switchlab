@@ -77,7 +77,7 @@ window.Views = (function () {
           </div>
           <div class="figure">
             <div class="figure__title">${esc(T("home.figSub"))}</div>
-            <div class="figure__sub">${esc(T("common.illustrative"))} · 84 ms · 95% CI 31–140</div>
+            <div class="figure__sub">${esc(T("common.illustrative"))} · <bdi dir="ltr">84 ${esc(T("common.ms"))}</bdi> · ${esc(T("common.ciShort"))} <bdi dir="ltr">31–140</bdi></div>
             ${cibar({ point: 84, lo: 31, hi: 140, min: 0, max: 200 })}
           </div>
         </div>
@@ -265,7 +265,7 @@ window.Views = (function () {
                 ${i === 5 ? `
                   <details class="jsonbox mt24">
                     <summary>${esc(T("method.aiPrompt"))}</summary>
-                    <pre class="json mt16">${esc(AI.SYSTEM_PROMPT)}</pre>
+                    <pre class="json mt16">${esc("1. " + T("method.promptChoose") + "\n\n" + AI.CHOOSE_PROMPT + "\n\n2. " + T("method.promptPredict") + "\n\n" + AI.PREDICT_PROMPT)}</pre>
                   </details>` : ""}
                 ${i === 6 ? `
                   <h3 class="h3 mt32">${esc(T("method.citationsTitle"))}</h3>

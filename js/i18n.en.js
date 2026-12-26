@@ -12,7 +12,7 @@ window.EN = {
   common: {
     start: "Start the experiment", method: "Read the method", back: "Back", next: "Continue",
     again: "Run again", export: "Export", loading: "Working", optional: "Optional", of: "of",
-    trial: "Trial", block: "Block", ms: "ms", sec: "s", none: "none", yes: "yes", no: "no",
+    trial: "Trial", block: "Block", ms: "ms", ciShort: "95% CI", sec: "s", none: "none", yes: "yes", no: "no",
     illustrative: "Illustrative", demoBadge: "Example session",
     notEnough: "Not enough clean trials to compute a switch cost."
   },
@@ -255,7 +255,7 @@ window.EN = {
     ],
     tableNote: "Example mapping. The real mapping is randomised once per session and then held fixed; the start screen shows the one you actually got.",
     digitsNote: "Digits stay Western (0–9) in Arabic mode. Latin terms inside Arabic copy are kept left to right.",
-    aiPrompt: "The system prompt sent to the model"
+    aiPrompt: "The system prompts sent to the model", promptChoose: "Call one: choose the condition", promptPredict: "Call two: predict"
   },
   about: {
     eyebrow: "About",
