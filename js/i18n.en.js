@@ -30,7 +30,7 @@ window.EN = {
     figSub: "Switch cost, 95% confidence interval",
     switchCostLine: "Switch cost is the extra time it takes to answer correctly on the first trial after the rule changes, compared with a trial that repeats the same rule.",
     facts: [
-      ["24", "trials per block, three blocks, then one block the AI chooses."],
+      ["17", "trials per block, three blocks, then one block the AI chooses."],
       ["95%", "bootstrap interval computed in this page, not in a lab."],
       ["0", "camera, account, or upload of your raw trials."]
     ],
@@ -56,7 +56,7 @@ window.EN = {
     pairSizeSmall: "small", pairSizeLarge: "large",
     pairShapeCircle: "circle", pairShapeSquare: "square", pairColourBlue: "blue", pairColourOrange: "orange",
     accessNote: "Blue and orange stay distinct for the common forms of colour blindness, and the stimulus varies on three dimensions at once, so no single rule depends on one channel alone. Size is drawn at 72 px and 128 px inside a fixed layout box, so nothing on the screen moves when it changes.",
-    practiceNote: "10 practice trials with feedback, then three blocks of 24 without feedback. You can skip practice.",
+    practiceNote: "10 practice trials with feedback, then three blocks of 17 without feedback. You can skip practice.",
     honestyTitle: "Before you start",
     honesty: [
       ["Behavioural data.", "This measures reaction time in your browser. It is not brain imaging and says nothing about your brain's structure or activity."],
@@ -171,7 +171,7 @@ window.EN = {
     verdictSame: "Outside the AI interval, same direction.",
     verdictWrong: "The AI got the direction wrong.",
     errorAI: "AI error", errorPersistence: "Persistence error", errorPrior: "Prior error",
-    checkNote: "24 trials is noisy, and this block is a different condition from the baseline, so a gap between prediction and actual is expected.",
+    checkNote: "17 trials is noisy, and this block is a different condition from the baseline, so a gap between prediction and actual is expected.",
     conditionName: {
       cue200: "cue 200 ms — harder preparation",
       cue1000: "cue 1000 ms — easier preparation",
