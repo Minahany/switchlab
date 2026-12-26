@@ -75,7 +75,7 @@ function textOf(out) {
   try { return JSON.stringify(out).slice(0, 2000); } catch (e) { return ""; }
 }
 
-async function runModel(env, system, payload) {
+async function runModel(env, system, payload, lang) {
   const messages = [
     { role: "system", content: system },
     { role: "user", content: JSON.stringify(payload) }
@@ -86,6 +86,10 @@ async function runModel(env, system, payload) {
       const out = await env.AI.run(model, { messages, max_tokens: 420, temperature: 0.2 });
       const text = textOf(out);
       const parsed = extractJson(text);
+      if (parsed && lang === "ar" && !/[\u0600-\u06FF]/.test(String(parsed.interpretation || "") + String(parsed.reason || ""))) {
+        errs.push(model + ": reply not in Arabic");
+        continue;
+      }
       if (parsed) return { model, parsed: normalise(parsed), text };
       errs.push(model + ": unparseable output <<" + String(text).slice(0, 100) + ">>");
     } catch (err) {
@@ -105,14 +109,18 @@ export default {
     let body;
     try { body = await request.json(); } catch (e) { return json({ error: "invalid json" }, 400, origin); }
 
-    const system = String(body.system || "").slice(0, 2000);
+    const lang = String(body.lang || "en") === "ar" ? "ar" : "en";
+  const langNote = lang === "ar"
+    ? " Write interpretation and reason in Modern Standard Arabic only. Keep numbers, condition and rule values in Latin script as specified."
+    : "";
+  const system = (String(body.system || "") + langNote).slice(0, 2200);
     const payload = body.payload;
     if (!system || !payload || typeof payload !== "object") return json({ error: "missing system or payload" }, 400, origin);
     const size = JSON.stringify(payload).length;
     if (size > 6000) return json({ error: "payload too large" }, 413, origin);
 
     try {
-      const out = await runModel(env, system, payload);
+      const out = await runModel(env, system, payload, lang);
       return json({ model: out.model, result: out.parsed, raw: out.text.slice(0, 1200) }, 200, origin);
     } catch (err) {
       return json({ error: "model unavailable", detail: String(err && err.message || err).slice(0, 600) }, 502, origin);

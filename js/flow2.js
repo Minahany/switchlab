@@ -18,7 +18,16 @@
 
   function result() {
     window.App.ensureSession();
-    if (!S.analysis) { location.hash = "#/start"; return; }
+    if (!S.analysis) {
+      main.innerHTML = `
+        <div class="view"><div class="wrap section">
+          <div class="eyebrow"><span class="label">${esc(T("result.eyebrow"))}</span></div>
+          <h1 class="h1">${esc(T("common.noSessionTitle"))}</h1>
+          <p class="lead mt16" style="max-width:52ch">${esc(T("common.noSessionBody"))}</p>
+          <div class="mt32"><a class="btn btn--primary" href="#/start">${esc(T("common.noSessionCta"))}</a></div>
+        </div></div>`;
+      return;
+    }
     const a = S.analysis;
     const cost = a.ci ? a.ci.point : null;
     const lo = a.ci ? Math.round(a.ci.lo) : null;
@@ -56,7 +65,7 @@
 
           ${a.ci ? `
           <div class="result__head">
-            <div class="result__num"><bdi dir="ltr">${signed(cost)}</bdi><span class="result__unit">${esc(T("common.ms"))}</span></div>
+            <div class="result__num"><bdi dir="ltr">${signed(cost)}</bdi> <span class="result__unit">${esc(T("common.ms"))}</span></div>
             <div class="result__ci"><span class="lbl">${esc(T("result.ciLabel"))}</span> <bdi dir="ltr">${signed(lo)}</bdi> ${esc(T("result.ciTo"))} <bdi dir="ltr">${signed(hi)}</bdi> <span class="unit">${esc(T("common.ms"))}</span></div>
           </div>
           <div style="max-width:560px">${Views.cibar({ point: cost, lo, hi, min: axisMin, max: axisMax })}</div>

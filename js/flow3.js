@@ -20,7 +20,16 @@
 
   async function ai() {
     window.App.ensureSession();
-    if (!S.analysis) { location.hash = "#/start"; return; }
+    if (!S.analysis) {
+      main.innerHTML = `
+        <div class="view"><div class="wrap section">
+          <div class="eyebrow"><span class="label">${esc(T("ai.eyebrow"))}</span></div>
+          <h1 class="h1">${esc(T("common.noSessionTitle"))}</h1>
+          <p class="lead mt16" style="max-width:52ch">${esc(T("common.noSessionBody"))}</p>
+          <div class="mt32"><a class="btn btn--primary" href="#/start">${esc(T("common.noSessionCta"))}</a></div>
+        </div></div>`;
+      return;
+    }
 
     if (!S.analysis.enough) {
       main.innerHTML = `

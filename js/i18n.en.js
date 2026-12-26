@@ -15,7 +15,10 @@ window.EN = {
     again: "Run again", export: "Export", loading: "Working", optional: "Optional", of: "of",
     trial: "Trial", block: "Block", ms: "ms", pp: "pp", ciShort: "95% CI", sec: "s", none: "none", yes: "yes", no: "no",
     illustrative: "Illustrative", demoBadge: "Example session",
-    notEnough: "Not enough clean trials to compute a switch cost."
+    notEnough: "Not enough clean trials to compute a switch cost.",
+    noSessionTitle: "No session yet.",
+    noSessionBody: "This page shows the result of a real session you run yourself. Start the experiment first, then come back.",
+    noSessionCta: "Start the experiment"
   },
   home: {
     eyebrow: "The task-switching experiment",
