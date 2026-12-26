@@ -155,7 +155,7 @@ window.EN = {
     leadRead: "This is the exact payload. It is the only thing that leaves your browser.",
     payload: "Payload sent",
     notSent: "Not sent: your name, your keystrokes, your device, your timing hardware, or any raw trial.",
-    modelLine: (model, at, ms) => `${model} · ${at} · ${ms} ms`,
+    modelLine: (model, at, ms) => `${model} · \u2068${at}\u2069 · ${ms} ms`,
     interpTitle: "Interpretation",
     ruleTitle: "Opening rule",
     ruleName: { shape: "shape", colour: "colour", size: "size" },

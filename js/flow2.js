@@ -222,6 +222,9 @@
     g.fillStyle = "#8A919B";
     g.font = "500 15px 'IBM Plex Mono', monospace";
     g.fillText("TASK-SWITCHING EXPERIMENT", 64, 112);
+    g.fillStyle = "#8A919B";
+    g.font = "500 17px 'IBM Plex Mono', monospace";
+    g.fillText("SWITCH COST, WHOLE SESSION", 64, 196);
     g.fillStyle = "#F2F3F5";
     g.font = "500 128px 'IBM Plex Mono', monospace";
     const cost = a.ci ? (Math.round(a.ci.point) === 0 ? "0" : (a.ci.point > 0 ? "+" : "") + Math.round(a.ci.point)) : "—";
@@ -232,7 +235,8 @@
     if (S.check) {
       g.fillStyle = "#F2F3F5";
       g.font = "400 26px 'IBM Plex Sans', sans-serif";
-      g.fillText(`AI predicted ${S.plan.predictedLow}–${S.plan.predictedHigh} ms · actual ${S.check.point == null ? '—' : (Math.abs(Math.round(S.check.point)) === 0 ? '0' : Math.round(S.check.point))} ms`, 64, 410);
+      const actual = S.check.point == null ? "—" : (Math.abs(Math.round(S.check.point)) === 0 ? "0" : Math.round(S.check.point));
+      g.fillText(`AI predicted ${S.plan.predictedLow}–${S.plan.predictedHigh} ms for its own block · actual there ${actual} ms`, 64, 410);
     }
     g.fillStyle = "#8A919B";
     g.font = "400 18px 'IBM Plex Mono', monospace";
