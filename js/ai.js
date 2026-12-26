@@ -184,6 +184,10 @@ window.AI = (function () {
       const inside = verdict(ci.point, plan) === "in";
       out += " " + (inside ? F("ai.sent.predIn", plan.predictedLow, plan.predictedHigh, measured) : F("ai.sent.predOut", plan.predictedLow, plan.predictedHigh, measured));
     }
+    if (withPrediction && analysis.switchRT && analysis.repeatRT) {
+      const nSw = analysis.switchRT.length, nRp = analysis.repeatRT.length;
+      if (Math.min(nSw, nRp) < 8) out += " " + F("ai.sent.thin", nSw, nRp);
+    }
     const check = verifySentence(out, ci, plan, withPrediction);
     if (!check.ok) {
       console.error("SWITCHLAB sentence guard:", check.why, out);

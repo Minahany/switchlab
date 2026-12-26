@@ -177,6 +177,7 @@ window.EN = {
       positive: (lo, hi) => `The interval runs from ${lo} to ${hi} ms and excludes zero, so the switch cost is positive: switch trials were slower than repeat trials.`,
       negative: (lo, hi) => `The interval runs from ${lo} to ${hi} ms and excludes zero, so the switch cost is negative: switch trials were faster than repeat trials.`,
       unstable: (lo, hi) => `The interval runs from ${lo} to ${hi} ms, which is wide, so this session's measurement is unstable.`,
+      thin: (a, b) => `The block holds only ${a} switch and ${b} repeat trials, so this estimate is unstable.`,
       predIn: (plo, phi, m) => `The block was predicted between ${plo} and ${phi} ms, and the measured value was ${m} ms, which falls inside that range.`,
       predOut: (plo, phi, m) => `The block was predicted between ${plo} and ${phi} ms and the measured value was ${m} ms, so the range missed it; a single short block is noisy.`
     },
@@ -208,7 +209,7 @@ window.EN = {
     errorAI: "AI error", errorPersistence: "Persistence error", errorPrior: "Prior error",
     errorNote: "One short block is a stable target, so the last baseline lands close to it and the AI, which commits to a number before the block runs, looks worse on absolute error. Its value is reading the pattern and saying what to test next, not guessing one number.",
     notEnoughWhy: "The AI screen needs at least 15 usable trials in each condition. This session has %s switch and %s repeat trials after the exclusions, so the plan would be built on too little.",
-    checkNote: "17 trials is noisy, and this block is a different condition from the baseline, so a gap between prediction and actual is expected.",
+    checkNote: "17 trials are noisy, and this block is a different condition from the baseline, so a gap between prediction and actual is expected.",
     conditionName: {
       cue200: "cue 200 ms — harder preparation",
       cue1000: "cue 1000 ms — easier preparation",
