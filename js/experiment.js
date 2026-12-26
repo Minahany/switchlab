@@ -394,6 +394,20 @@ window.Experiment = (function () {
     }, true);
   }
 
+  /* One place that takes the experiment off the screen: used by Exit, by Escape
+     and by any route change that leaves the run. */
+  function teardownOverlay() {
+    const field = document.getElementById("field");
+    if (field) field.hidden = true;
+    const brk = document.getElementById("break");
+    if (brk) brk.hidden = true;
+    const dlg = document.getElementById("exit-dialog");
+    if (dlg) dlg.hidden = true;
+    document.body.style.overflow = "";
+    resumeTrial();
+    abort();
+  }
+
   function abort() {
     aborted = true;
     if (responseHandler) responseHandler(null);
@@ -462,5 +476,5 @@ window.Experiment = (function () {
     return trials.filter((t) => t.correct).length / trials.length;
   }
 
-  return { TIMING, wireExit, paintLegend, paintRules, pauseTrial, resumeTrial, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
+  return { TIMING, wireExit, paintLegend, paintRules, pauseTrial, resumeTrial, teardownOverlay, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
 })();

@@ -207,14 +207,18 @@
     } else if (S.analysis) {
       sessionStorage.removeItem("sl.running");
     }
-    window.addEventListener("hashchange", () => {
-      if (!S.busy) return;
+    const cleanOverlay = (path) => {
       const field = document.getElementById("field");
       if (!field || field.hidden) return;
-      if (location.hash === "#/run") return;
-      history.replaceState(null, "", "#/run");
-      toast(I18N.t("run.lockedNote"));
-    });
+      if (path === "/run") return;
+      window.Experiment.teardownOverlay();
+      S.busy = false;
+      S.stage = "idle";
+      toast(I18N.t("run.discarded"));
+    };
+    window.addEventListener("hashchange", () => cleanOverlay(currentPath()));
+    window.addEventListener("popstate", () => cleanOverlay(currentPath()));
+    window.__cleanOverlay = cleanOverlay;
   }
 
   function render() {
@@ -225,6 +229,7 @@
     main.classList.add("view");
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
     setChrome(true);
+    if (window.__cleanOverlay) window.__cleanOverlay(path);
     fn();
     isolateNumbers(main);
     document.querySelectorAll(".nav__links a").forEach((a) => {

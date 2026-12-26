@@ -82,6 +82,7 @@ window.EN = {
     exitYes: "Exit and discard",
     exitNo: "Keep going",
     reloadNote: "The page reloaded during the session, so that session was discarded and a new key mapping was drawn. Nothing partial is used.",
+    discarded: "That session was discarded because you left the run.",
     lockedNote: "A session is running. Finish it, or use Exit to discard it.",
     practiceAcc: (p) => `You answered ${p}% correctly in the practice trials. The blocks start now; nothing is scored until then.`,
     practiceAgain: "Try the practice again",
