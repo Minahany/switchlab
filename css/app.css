@@ -280,6 +280,8 @@ html[data-theme="dark"] .chip--warn{ border-color:#E0937A; color:#E0937A; }
 .lock{ font-family:var(--mono); font-size:13px; color:var(--ink-2); }
 pre.json{ margin:0; max-width:100%; padding:16px; background:var(--paper); border:1px solid var(--rule); border-radius:3px; font-family:var(--mono); font-size:12px; line-height:1.6; overflow:auto; max-height:440px; direction:ltr; text-align:start; }
 html[dir="rtl"] pre.json{ direction:ltr; }
+details.jsonbox{ max-width:100%; }
+details.jsonbox pre.json{ white-space:pre-wrap; overflow-wrap:anywhere; }
 details.jsonbox summary{ cursor:pointer; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
 details.jsonbox summary::marker{ color:var(--rule-strong); }
 html[dir="rtl"] details.jsonbox summary{ text-transform:none; letter-spacing:0; font-family:"IBM Plex Sans Arabic",var(--sans); }
