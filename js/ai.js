@@ -133,7 +133,7 @@ window.AI = (function () {
     };
   }
 
-  const AR_NOTE = " Write interpretation and reason in Modern Standard Arabic (فصحى) only. Keep the JSON keys, the condition and the rule values in Latin script exactly as specified.";
+  const AR_NOTE = " Write interpretation and reason in Modern Standard Arabic (فصحى) only. Keep the JSON keys, the condition and the rule values in Latin script exactly as specified. Use these terms exactly: switch trial = محاولة تبديل, repeat trial = محاولة تكرار, switch cost = كلفة التبديل, preparation time = زمن التحضير, response time = زمن الاستجابة, confidence interval = مجال الثقة. Do not translate switch/repeat as تكيّف or فترة.";
 
   function systemFor() {
     return SYSTEM_PROMPT + (I18N.lang === "ar" ? AR_NOTE : "");

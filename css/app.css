@@ -205,8 +205,9 @@ html[dir="rtl"] .app__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic",
 .field__progress i{ display:block; height:100%; background:var(--field-ink); width:0; transition:width 120ms linear; }
 .field__stage{ position:relative; display:grid; place-items:center; }
 .field__fix{ font-family:var(--mono); font-size:26px; color:var(--field-dim); }
-.field__cue{ position:absolute; top:12%; inset-inline:0; text-align:center; font-family:var(--mono); font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--field-dim); }
-html[dir="rtl"] .field__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic",var(--sans); font-size:14px; }
+.field__cue{ position:absolute; top:10%; inset-inline:0; text-align:center; font-family:var(--mono); font-size:15px; letter-spacing:.24em; text-transform:uppercase; color:var(--field-ink); opacity:.92; }
+html[dir="rtl"] .field__cue{ letter-spacing:0; font-family:"IBM Plex Sans Arabic",var(--sans); font-size:17px; }
+@media (max-width:719px){ .field__cue{ font-size:16px; } html[dir="rtl"] .field__cue{ font-size:18px; } }
 .field__exit{ position:absolute; inset-block-start:14px; inset-inline-end:14px; z-index:5; }
 .field__stim{ width:128px; height:128px; }
 .field__stim--small{ transform:scale(.5625); }

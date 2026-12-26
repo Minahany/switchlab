@@ -172,6 +172,7 @@ window.EN = {
     verdictSame: "Outside the AI interval, same direction.",
     verdictWrong: "The AI got the direction wrong.",
     errorAI: "AI error", errorPersistence: "Persistence error", errorPrior: "Prior error",
+    errorNote: "One short block is a stable target, so the last baseline lands close to it and the AI, which commits to a number before the block runs, looks worse on absolute error. Its value is reading the pattern and saying what to test next, not guessing one number.",
     checkNote: "17 trials is noisy, and this block is a different condition from the baseline, so a gap between prediction and actual is expected.",
     conditionName: {
       cue200: "cue 200 ms — harder preparation",

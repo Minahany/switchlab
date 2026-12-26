@@ -226,6 +226,7 @@
                 </tbody>
               </table>
               <p class="small muted mt16">${esc(T("ai.checkNote"))}</p>
+              <p class="notice mt16">${esc(T("ai.errorNote"))}</p>
             </div>
           </div>
         </div>

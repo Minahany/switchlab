@@ -229,8 +229,8 @@ window.Experiment = (function () {
     trial.cueOnset = performance.now();
     await wait(opts.cueMs || TIMING.cue);
     if (aborted) return trial;
-    /* stimulus: onset recorded on the frame that paints it */
-    el.cue.hidden = true;
+    /* stimulus: the cue stays visible for the whole trial, so the rule is
+       read from the screen and never rehearsed from memory. */
     await new Promise((res) => requestAnimationFrame(() => {
       paintStim(trial);
       trial.onset = performance.now();
