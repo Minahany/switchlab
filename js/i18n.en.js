@@ -41,6 +41,8 @@ window.EN = {
       "Most AI demos describe data after the fact. Here the model commits to a prediction before the next block exists, and gets scored against two baselines that use no AI.",
       "A number without an interval is a claim without a limit. Every figure here carries its own uncertainty, including the ones that flatter us."
     ],
+    mechanismTitle: "What the cost is made of",
+    mechanism: "Switch cost is read as the price of reconfiguring the task set — loading the rule for the new dimension and suppressing the one that was just in force — plus interference from the task set that is still active. In imaging work this is not one blob: task-set implementation and maintenance recruit a frontoparietal set that includes lateral prefrontal and inferior frontal cortex, and switching engages posterior parietal cortex alongside prefrontal cortex, with at least two dissociable prefrontal mechanisms. We measure behaviour only: no scanner, no claim about any individual brain. The mechanism is what the number is taken to index, not something this page observes.",
     ctaMethod: "Read how it is measured",
     sample: "Example session — illustrative data, not a real participant"
   },
@@ -218,7 +220,10 @@ window.EN = {
     citations: [
       "Rogers, R. D., & Monsell, S. (1995). Costs of a predictable switch between simple cognitive tasks. Journal of Experimental Psychology: General, 124(2), 207–231.",
       "Monsell, S. (2003). Task switching. Trends in Cognitive Sciences, 7(3), 134–140.",
-      "Kiesel, A., Steinhauser, M., Wendt, M., Falkenstein, M., Jost, K., Philipp, A. M., & Koch, I. (2010). Control and interference in task switching — a review. Psychological Bulletin, 136(5), 849–874."
+      "Kiesel, A., Steinhauser, M., Wendt, M., Falkenstein, M., Jost, K., Philipp, A. M., & Koch, I. (2010). Control and interference in task switching — a review. Psychological Bulletin, 136(5), 849–874.",
+      "Sohn, M.-H., Ursu, S., Anderson, J. R., Stenger, V. A., & Carter, C. S. (2000). The role of prefrontal cortex and posterior parietal cortex in task switching. Proceedings of the National Academy of Sciences, 97(24), 13448–13453.",
+      "Dosenbach, N. U. F., Visscher, K. M., Palmer, E. D., Miezin, F. M., Wenger, K. K., Kang, H. C., Burgund, E. D., Grimes, A. L., Schlaggar, B. L., & Petersen, S. E. (2006). A core system for the implementation of task sets. Neuron, 50(5), 799–812.",
+      "Hyafil, A., Summerfield, C., & Koechlin, E. (2009). Two mechanisms for task switching in the prefrontal cortex. Journal of Neuroscience, 29(16), 5135–5142."
     ],
     tableNote: "Example mapping. The real mapping is randomised once per session and then held fixed; the start screen shows the one you actually got.",
     digitsNote: "Digits stay Western (0–9) in Arabic mode. Latin terms inside Arabic copy are kept left to right.",

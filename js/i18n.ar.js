@@ -41,6 +41,8 @@ window.AR = {
       "معظم عروض الذكاء الاصطناعي تصف البيانات بعد حدوثها. هنا يلتزم النموذج بتوقع قبل أن توجد الجولة التالية، ثم يُقيَّم أمام خطَّي أساس بلا ذكاء اصطناعي.",
       "رقم بلا مجال ثقة ادّعاء بلا حد. كل رقم هنا يحمل عدم يقينه، حتى الأرقام التي تخدمنا."
     ],
+    mechanismTitle: "من ماذا تتكوّن الكلفة",
+    mechanism: "تُقرأ كلفة التبديل ثمنًا لإعادة تكوين مجموعة المهمة — تحميل قاعدة البُعد الجديد وكفّ القاعدة التي كانت فعّالة للتو — إضافة إلى التداخل من مجموعة المهمة التي ما زالت نشطة. وفي أدبيات التصوير ليست شيئًا واحدًا: تنفيذ مجموعة المهمة والحفاظ عليها يستدعيان منظومة جبهية-جدارية تشمل القشرة الجبهية الجانبية والجبهية السفلية، والتبديل يشغّل القشرة الجدارية الخلفية مع الجبهية، وله آليتان جبهيتان قابلتان للفصل على الأقل. نحن نقيس السلوك فقط: لا ماسح، ولا ادعاء عن دماغ فرد بعينه. الميكانيزم هو ما يُفترض أن الرقم يشير إليه، وليس شيئًا ترصده هذه الصفحة.",
     ctaMethod: "اقرأ كيف نقيس",
     sample: "جلسة مثال — بيانات توضيحية، ليست مشاركًا حقيقيًا"
   },
@@ -218,7 +220,10 @@ window.AR = {
     citations: [
       "Rogers, R. D., & Monsell, S. (1995). Costs of a predictable switch between simple cognitive tasks. Journal of Experimental Psychology: General, 124(2), 207–231.",
       "Monsell, S. (2003). Task switching. Trends in Cognitive Sciences, 7(3), 134–140.",
-      "Kiesel, A., Steinhauser, M., Wendt, M., Falkenstein, M., Jost, K., Philipp, A. M., & Koch, I. (2010). Control and interference in task switching — a review. Psychological Bulletin, 136(5), 849–874."
+      "Kiesel, A., Steinhauser, M., Wendt, M., Falkenstein, M., Jost, K., Philipp, A. M., & Koch, I. (2010). Control and interference in task switching — a review. Psychological Bulletin, 136(5), 849–874.",
+      "Sohn, M.-H., Ursu, S., Anderson, J. R., Stenger, V. A., & Carter, C. S. (2000). The role of prefrontal cortex and posterior parietal cortex in task switching. Proceedings of the National Academy of Sciences, 97(24), 13448–13453.",
+      "Dosenbach, N. U. F., Visscher, K. M., Palmer, E. D., Miezin, F. M., Wenger, K. K., Kang, H. C., Burgund, E. D., Grimes, A. L., Schlaggar, B. L., & Petersen, S. E. (2006). A core system for the implementation of task sets. Neuron, 50(5), 799–812.",
+      "Hyafil, A., Summerfield, C., & Koechlin, E. (2009). Two mechanisms for task switching in the prefrontal cortex. Journal of Neuroscience, 29(16), 5135–5142."
     ],
     tableNote: "توزيع مثال. التوزيع الحقيقي عشوائي مرة واحدة لكل جلسة ثم يثبت؛ وشاشة البداية تعرض التوزيع الذي حصلت عليه فعلًا.",
     digitsNote: "تبقى الأرقام غربية (0–9) في الوضع العربي. والمصطلحات اللاتينية داخل النص العربي تبقى من اليسار إلى اليمين.",

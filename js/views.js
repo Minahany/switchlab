@@ -188,6 +188,12 @@ window.Views = (function () {
               <p class="prose">${esc(p)}</p>
             </div>
           </section>`).join("")}
+        <section class="reveal" style="padding-block:32px;border-block-start:1px solid var(--rule)">
+          <div class="two">
+            <div><span class="num mono label">04</span><h2 class="h3 mt8">${esc(T("why.mechanismTitle"))}</h2></div>
+            <p class="prose">${esc(T("why.mechanism"))}</p>
+          </div>
+        </section>
       </div>
       <div class="wrap section">
         <div class="btn-row">
