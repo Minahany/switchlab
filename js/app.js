@@ -165,7 +165,7 @@
   function isolateNumbers(root) {
     if (I18N.lang !== "ar" || !root) return;
     const SKIP = /^(SCRIPT|STYLE|BDI|KBD|PRE|CODE|svg)$/;
-    const RE = /([-+±]?\d[\d.,]*\s?(?:%|ms)?)/g;
+    const RE = /([-+±]?\d[\d.,]*(?:\s?%|\s?ms)?)/g;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
         if (!n.nodeValue || !/\d/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
@@ -187,7 +187,7 @@
         if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
         const b = document.createElement("bdi");
         b.setAttribute("dir", "ltr");
-        b.textContent = m[1].trim();
+        b.textContent = m[1];
         frag.appendChild(b);
         last = m.index + m[1].length;
       }
