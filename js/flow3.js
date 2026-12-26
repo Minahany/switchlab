@@ -186,7 +186,7 @@
 
   function sealedView() {
     const p = S.plan;
-    const base = S.analysis.ci ? Math.round(S.analysis.ci.point) : 0;
+    const base = S.analysis.ci ? S.analysis.ci.point : 0;
     return `
         <div class="wrap section" style="padding-block-start:0">
           <div class="two">
