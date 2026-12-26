@@ -193,6 +193,13 @@ window.EN = {
     },
 
     ruleTitle: "Opening rule",
+    testsTitle: "What this condition tests",
+    tests: {
+      cue200: "A shorter preparation time should raise the switch cost: less time to reconfigure the task set.",
+      cue1000: "A longer preparation time should lower the switch cost: more time to reconfigure it.",
+      switch75: "A higher switch rate should raise the cost: the previous rule stays active more often.",
+      switch25: "A lower switch rate should lower the cost: fewer switches to absorb."
+    },
     ruleName: { shape: "shape", colour: "colour", size: "size" },
     guardNote: "A guard rejects diagnosis or ability language in the model's text and re-asks once. If it still fails, the page falls back to the rule-based plan.",
     planTitle: "Chosen condition",

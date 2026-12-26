@@ -210,6 +210,7 @@
                 <p class="mt16">${esc(T("ai.sealedBody"))}</p>
                 <div class="specs mt24">
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.planTitle"))}</span><span class="specs__v">${esc(F("ai.conditionName." + p.condition))}</span></div>
+                  <div class="specs__row"><span class="specs__k">${esc(T("ai.testsTitle"))}</span><span class="specs__v">${esc((T("ai.tests") && T("ai.tests")[p.condition]) || "—")}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.ruleTitle"))}</span><span class="specs__v">${esc((T("ai.ruleName") && T("ai.ruleName")[p.rule]) || p.rule || "—")}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(reasonText())}</span></div>
                   <div class="specs__row"><span class="specs__k">${esc(T("ai.persistence"))}</span><span class="specs__v mono">${(Math.round(base * 10) / 10).toFixed(1)} ${esc(T("common.ms"))}</span></div>
