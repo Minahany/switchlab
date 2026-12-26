@@ -360,7 +360,10 @@ html[dir="rtl"] .mono,
 html[dir="rtl"] .kv .mono,
 html[dir="rtl"] .data td,
 html[dir="rtl"] .data th,
-html[dir="rtl"] .result__sentence {
+html[dir="rtl"] .result__sentence,
+html[dir="rtl"] .figure__sub,
+html[dir="rtl"] .cibar__ticks,
+html[dir="rtl"] .figcap {
   font-family: "IBM Plex Sans Arabic", var(--sans);
   letter-spacing: 0;
 }
