@@ -21,13 +21,39 @@ window.AI = (function () {
     "cue200 = shorter preparation, expected larger cost; cue1000 = longer preparation, expected smaller cost;",
     "switch75 = more switching, harder; switch25 = less switching, easier.",
     "rule is the dimension the next block should open with: shape, colour or size. Choose the one where the measured per-rule means suggest preparation matters most.",
-    "predictedLow and predictedHigh are a plausible switch cost for the block you chose, in milliseconds, predictedLow < predictedHigh, both within 0 and 600."
+    "predictedLow and predictedHigh are the switch cost for the next block: the difference between the switch and repeat mean response times, in milliseconds, not a raw response time. Raw means sit around 150 to 300 ms and are never the target; the usual switch cost is 0 to 60 ms.",
+    "If difference.ciLow <= 0 <= difference.ciHigh the interval includes zero: say that it includes zero, and do not give the switch cost a sign.",
+    "predictedLow < predictedHigh, both within 0 and 600."
   ].join(" ");
 
   function payloadFrom(analysis, session) {
+    const rt = analysis.ci ? {
+      switch: { mean: round1(analysis.meanSwitch), sd: round1(analysis.sdSwitch), n: analysis.switchRT.length },
+      repeat: { mean: round1(analysis.meanRepeat), sd: round1(analysis.sdRepeat), n: analysis.repeatRT.length }
+    } : null;
     return {
       v: 1,
       experiment: "task-switching, cue on every trial",
+      target: "switch cost in ms: difference between switch and repeat means. Not a raw response time. Usual range 0 to 60 ms.",
+      rts: rt,
+      difference: analysis.ci
+        ? {
+            point: Math.round(analysis.ci.point),
+            sign: analysis.ci.point < 0 ? "negative" : analysis.ci.point > 0 ? "positive" : "zero",
+            direction: analysis.ci.point < 0
+              ? "switch trials were FASTER than repeat trials, so the switch cost is negative"
+              : analysis.ci.point > 0
+                ? "switch trials were SLOWER than repeat trials, so the switch cost is positive"
+                : "switch and repeat trials were the same speed",
+            ciLow: Math.round(analysis.ci.lo),
+            ciHigh: Math.round(analysis.ci.hi),
+            ciIncludesZero: analysis.ci.lo <= 0 && analysis.ci.hi >= 0,
+            usualRangeMs: "0 to 60"
+          }
+        : null,
+      switchCost: analysis.ci
+        ? { point: Math.round(analysis.ci.point), ciLow: Math.round(analysis.ci.lo), ciHigh: Math.round(analysis.ci.hi), method: "percentile bootstrap, 1000 resamples" }
+        : null,
       blocks: { baseline: 3, trialsPerBlock: 17, cueMs: 500, maxResponseMs: 2500 },
       counts: {
         presented: analysis.counts.presented,
@@ -41,10 +67,6 @@ window.AI = (function () {
         usedSwitch: analysis.switchRT.length,
         usedRepeat: analysis.repeatRT.length
       },
-      rts: {
-        switch: { mean: round1(analysis.meanSwitch), sd: round1(analysis.sdSwitch), n: analysis.switchRT.length },
-        repeat: { mean: round1(analysis.meanRepeat), sd: round1(analysis.sdRepeat), n: analysis.repeatRT.length }
-      },
       accuracy: {
         overall: round3(analysis.accuracy),
         switch: round3(analysis.accuracySwitch),
@@ -56,23 +78,6 @@ window.AI = (function () {
             colour: { mean: round1(analysis.byRule.colour.mean), n: analysis.byRule.colour.n },
             size: { mean: round1(analysis.byRule.size.mean), n: analysis.byRule.size.n }
           }
-        : null,
-      difference: analysis.ci
-        ? {
-            point: Math.round(analysis.ci.point),
-            sign: analysis.ci.point < 0 ? "negative" : analysis.ci.point > 0 ? "positive" : "zero",
-            direction: analysis.ci.point < 0
-              ? "switch trials were FASTER than repeat trials, so the switch cost is negative"
-              : analysis.ci.point > 0
-                ? "switch trials were SLOWER than repeat trials, so the switch cost is positive"
-                : "switch and repeat trials were the same speed",
-            ciLow: Math.round(analysis.ci.lo),
-            ciHigh: Math.round(analysis.ci.hi),
-            usualRangeMs: "20 to 60"
-          }
-        : null,
-      switchCost: analysis.ci
-        ? { point: Math.round(analysis.ci.point), ciLow: Math.round(analysis.ci.lo), ciHigh: Math.round(analysis.ci.hi), method: "percentile bootstrap, 1000 resamples" }
         : null,
       condition: { cueMs: 500, switchRate: 0.5 }
     };
@@ -107,6 +112,10 @@ window.AI = (function () {
     if (lo > hi) [lo, hi] = [hi, lo];
     lo = clamp(lo, 0, 600); hi = clamp(hi, 0, 600);
     if (hi - lo < 5) hi = Math.min(600, lo + 5);
+    const mid = (lo + hi) / 2;
+    if (mid > 120) return { ok: false, why: "predicted range looks like a raw response time, not a switch cost" };
+    const measured = window.SL && window.SL.analysis && window.SL.analysis.ci ? window.SL.analysis.ci.point : null;
+    if (measured != null && Math.abs(mid - measured) > 100) return { ok: false, why: "predicted range is more than 100 ms away from the measured switch cost" };
     return {
       ok: true,
       plan: {
@@ -166,7 +175,7 @@ window.AI = (function () {
     };
   }
 
-  const AR_NOTE = "اكتب التفسير والسبب بالعربية الفصحى فقط، ولا تكتب أي جملة إنجليزية. استخدم هذه المصطلحات: محاولة تبديل، محاولة تكرار، كلفة التبديل، زمن التحضير، زمن الاستجابة، مجال الثقة. مثال صحيح: «كان متوسط زمن الاستجابة في محاولات التبديل 188 مللي ثانية، وفي محاولات التكرار 191 مللي ثانية، فالفرق -3 مللي ثانية، أي أن التبديل كان أسرع وكلفة التبديل سالبة». ومثال ثانٍ: «توقعي كان بين 40 و80 مللي ثانية، والقياس -3، والفجوة متوقعة لأن الجولة الواحدة قصيرة وضوضاءها عالية». استخدم وحدة «مللي ثانية» لكل الأزمنة، ولا تستخدم النسبة المئوية أبدًا. ومثال ثالث: «توقعي كان بين 40 و80 مللي ثانية والقياس 0، فالمجال لم يغطِ القيمة المقيسة، والفجوة متوقعة لأن الجولة القصيرة مليئة بالضوضاء». إذا كانت القيمة المقيسة خارج مجالك فقل إن المجال لم يغطِها، ولا تقل أبدًا إنها داخل النطاق. ";
+  const AR_NOTE = "اكتب التفسير والسبب بالعربية الفصحى فقط، ولا تكتب أي جملة إنجليزية. استخدم هذه المصطلحات: محاولة تبديل، محاولة تكرار، كلفة التبديل، زمن التحضير، زمن الاستجابة، مجال الثقة. مثال صحيح: «كان متوسط زمن الاستجابة في محاولات التبديل 188 مللي ثانية، وفي محاولات التكرار 191 مللي ثانية، فالفرق -3 مللي ثانية، أي أن التبديل كان أسرع وكلفة التبديل سالبة». ومثال ثانٍ: «توقعي كان بين 40 و80 مللي ثانية، والقياس -3، والفجوة متوقعة لأن الجولة الواحدة قصيرة وضوضاءها عالية». استخدم وحدة «مللي ثانية» لكل الأزمنة، ولا تستخدم النسبة المئوية أبدًا. ومثال رابع: «توقعي لكلفة التبديل بين 20 و45 مللي ثانية». ومثال ثالث: «توقعي كان بين 40 و80 مللي ثانية والقياس 0، فالمجال لم يغطِ القيمة المقيسة، والفجوة متوقعة لأن الجولة القصيرة مليئة بالضوضاء». إذا كانت القيمة المقيسة خارج مجالك فقل إن المجال لم يغطِها، ولا تقل أبدًا إنها داخل النطاق. ";
 
   function systemFor() {
     return I18N.lang === "ar" ? AR_NOTE + SYSTEM_PROMPT : SYSTEM_PROMPT;
@@ -195,7 +204,7 @@ window.AI = (function () {
       const res2 = await fetch(WORKER_URL, { signal: c2.signal,
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ promptVersion: 1, lang: I18N.lang, system: systemFor() + " Your previous reply broke a rule (" + first.why + "). Reply with JSON only and no diagnosis or ability language.", payload })
+        body: JSON.stringify({ promptVersion: 1, lang: I18N.lang, system: systemFor() + " Your previous reply broke a rule (" + first.why + "). Fix it. Reply with JSON only, in the same language as the instructions above, with no diagnosis or ability language.", payload })
       });
       clearTimeout(t2);
       if (!res2.ok) throw new Error("HTTP " + res2.status);
