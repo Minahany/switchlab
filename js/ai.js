@@ -16,6 +16,8 @@ window.AI = (function () {
     "reading classifies the measured baseline difference: near_zero when difference.ciIncludesZero is true; positive when the point is above zero and the interval excludes zero; negative when it is below zero and the interval excludes zero; unstable only when the interval is wider than 150 ms.",
     "plan picks the condition that best tests this participant's switch cost: cueMs 200 is shorter preparation and a larger cost is expected; cueMs 1000 is longer preparation and a smaller cost is expected; switchRate 0.75 is more switching and harder; switchRate 0.25 is less switching and easier. 500 and 0.5 are the baseline values.",
     "plan.rule is the dimension the next block opens with: shape, colour or size. Choose the one where the per-rule means suggest preparation matters most.",
+    "The plan must name one of the four test conditions, never the baseline pair 500 with 0.5: pick cueMs 200, or cueMs 1000, or switchRate 0.75, or switchRate 0.25.",
+    "Your shift must follow from the plan you chose. cue200 and switch75 are the harder conditions, so you expect a larger switch cost than the baseline: a positive shift. cue1000 and switch25 are the easier conditions, so a smaller cost: a negative shift. A shift of zero is never a prediction.",
     "The page writes its own sentence from your reading and numbers. Never write that sentence yourself."
   ].join(" ");
 
@@ -209,6 +211,7 @@ window.AI = (function () {
     if ([0.25, 0.5, 0.75].indexOf(switchRate) === -1) return { ok: false, why: "switchRate not in menu" };
     const rule = String(plan.rule || "").trim().toLowerCase();
     if (RULE_MENU.indexOf(rule) === -1) return { ok: false, why: "rule not in menu" };
+    if (cueMs === 500 && switchRate === 0.5) return { ok: false, why: "plan is the baseline pair and tests nothing" };
     const shift = Number(pred.shift), band = Number(pred.band);
     if (!isFinite(shift) || !isFinite(band)) return { ok: false, why: "prediction needs a numeric shift and band" };
     if (shift < -100 || shift > 100) return { ok: false, why: "shift is outside -100 to 100 ms" };
@@ -225,6 +228,12 @@ window.AI = (function () {
       predictedLow: lo, predictedHigh: hi, predictedPoint: point, shift: Math.round(shift), band: Math.round(band),
       reading, source: "model"
     };
+    /* The sign of the shift has to follow from the condition the model chose:
+       the harder conditions raise the cost, the easier ones lower it. */
+    const hard = (cueMs === 200 ? 1 : 0) + (switchRate === 0.75 ? 1 : 0);
+    const easy = (cueMs === 1000 ? 1 : 0) + (switchRate === 0.25 ? 1 : 0);
+    if (hard && !easy && shift <= 0) return { ok: false, why: "shift sign contradicts the harder condition chosen", plan: out };
+    if (easy && !hard && shift >= 0) return { ok: false, why: "shift sign contradicts the easier condition chosen", plan: out };
     const pageReading = pageReadingOf();
     if (pageReading && reading !== pageReading) {
       return { ok: false, why: "reading does not match the measured interval", plan: out };
@@ -319,6 +328,19 @@ window.AI = (function () {
       const data2 = await res2.json();
       const second = validate(data2.result || data2);
       if (second.ok) return { ok: true, plan: second.plan, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, raw: data2.raw || null };
+      if (second.plan && /^shift sign contradicts/.test(second.why)) {
+        /* the model picked a condition but gave the shift the wrong sign; the
+           page applies the sign the condition implies, keeping its magnitude */
+        const a = window.SL && window.SL.analysis;
+        const base = a && a.ci ? a.ci.point : 0;
+        const fixed = Object.assign({}, second.plan);
+        const magnitude = Math.max(10, Math.abs(fixed.shift) || 10);
+        fixed.shift = /harder/.test(second.why) ? magnitude : -magnitude;
+        const range = rangeFrom(base, fixed.shift, fixed.band);
+        fixed.predictedLow = range.lo; fixed.predictedHigh = range.hi; fixed.predictedPoint = range.point;
+        fixed.signFromPage = true;
+        return { ok: true, plan: fixed, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, raw: data2.raw || null };
+      }
       if (second.plan && second.why === "reading does not match the measured interval") {
         const fixed = Object.assign({}, second.plan);
         fixed.reading = pageReadingOf() || fixed.reading;
