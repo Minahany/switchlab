@@ -357,3 +357,6 @@ html[dir="rtl"] .result__sentence {
   font-family: "IBM Plex Sans Arabic", var(--sans);
   letter-spacing: 0;
 }
+
+html[dir="rtl"] .result__unit{ font-family:"IBM Plex Sans Arabic", var(--sans); letter-spacing:0; }
+html[dir="rtl"] .result__ci .val{ display:inline-block; direction:ltr; font-family:"IBM Plex Sans Arabic", var(--sans); }
