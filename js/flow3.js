@@ -145,9 +145,9 @@
               ${p.readingConflicts ? `<p class="notice mt16">${esc(F("ai.readingConflict", (T("ai.readingName") && T("ai.readingName")[p.reading]) || p.reading, (T("ai.readingName") && T("ai.readingName")[AI.readingFromCi(S.predictionAnalysis && S.predictionAnalysis.ci || S.analysis.ci)]) || ""))}</p>` : ""}
               <div class="specs mt24">
                 <div class="specs__row"><span class="specs__k">${esc(T("ai.readingLabel"))}</span><span class="specs__v">${esc((T("ai.readingName") && T("ai.readingName")[p.reading]) || p.reading || "—")}</span></div>
-                <div class="specs__row"><span class="specs__k">${esc(T("ai.predictedLabel"))}</span><span class="specs__v mono">${p.predictedLow}–${p.predictedHigh} ${esc(T("common.ms"))}</span></div>
+                <div class="specs__row"><span class="specs__k">${esc(T("ai.predictedLabel"))}</span><span class="specs__v mono"><bdi dir="ltr">${p.predictedLow}–${p.predictedHigh}</bdi> ${esc(T("common.ms"))}</span></div>
                 ${S.prediction && S.predictionAnalysis && S.predictionAnalysis.ci
-                  ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.measuredLabel"))}</span><span class="specs__v mono">${Math.round(S.predictionAnalysis.ci.lo * 10) / 10} – ${Math.round(S.predictionAnalysis.ci.hi * 10) / 10} ${esc(T("common.ms"))}</span></div>`
+                  ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.measuredLabel"))}</span><span class="specs__v mono"><bdi dir="ltr">${Math.round(S.predictionAnalysis.ci.lo * 10) / 10} – ${Math.round(S.predictionAnalysis.ci.hi * 10) / 10}</bdi> ${esc(T("common.ms"))}</span></div>`
                   : `<div class="specs__row"><span class="specs__k">${esc(T("ai.planTitle"))}</span><span class="specs__v">${esc(F("ai.conditionName." + p.condition))}</span></div>
                      <div class="specs__row"><span class="specs__k">${esc(T("ai.ruleTitle"))}</span><span class="specs__v">${esc((T("ai.ruleName") && T("ai.ruleName")[p.rule]) || p.rule || "—")}</span></div>`}
                 ${p.source === "rule" ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>` : ""}
