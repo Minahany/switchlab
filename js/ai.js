@@ -11,12 +11,12 @@ window.AI = (function () {
     "You receive measured summary statistics from one participant, as JSON. difference.point is that participant's measured switch cost in ms.",
     "Reply with JSON only. No sentences, no explanation, no advice. Exact shape:",
     '{"plan":{"cueMs":200|1000,"switchRate":0.25|0.75,"rule":"shape|colour|size"},"prediction":{"shift":number,"band":number},"reading":"near_zero|positive|negative|unstable"}',
-    "prediction.shift is the CHANGE you expect in the switch cost for the next block, in ms, relative to the measured baseline: positive if the next block's cost will be higher than the baseline, negative if lower, between -100 and 100. Do not restate the baseline level and do not copy its interval; predict the change.",
-    "prediction.band is half the width of your predicted interval, between 10 and 80 ms. The page builds the interval as baseline + shift, plus or minus band.",
+    "prediction.shift is a DIFFERENCE between two conditions, not a reaction time. It is the change you expect in the switch cost for the next block, in ms, relative to the measured baseline: positive if the next block's cost will be higher than the baseline, negative if lower. A switch cost usually falls between -50 and +150 ms and in short blocks it sits close to zero; a raw reaction time is around 200 to 400 ms and is never an acceptable answer here.",
+    "prediction.band is half the width of your predicted interval, between 10 and 80 ms. The page builds the interval as baseline + shift, plus or minus band, so a shift of 200 produces a prediction of a reaction time, which is wrong.",
     "reading classifies the measured baseline difference: near_zero when difference.ciIncludesZero is true; positive when the point is above zero and the interval excludes zero; negative when it is below zero and the interval excludes zero; unstable only when the interval is wider than 150 ms.",
     "plan picks the condition that best tests this participant's switch cost: cueMs 200 is shorter preparation and a larger cost is expected; cueMs 1000 is longer preparation and a smaller cost is expected; switchRate 0.75 is more switching and harder; switchRate 0.25 is less switching and easier. 500 and 0.5 are the baseline values.",
     "plan.rule is the dimension the next block opens with: shape, colour or size. Choose the one where the per-rule means suggest preparation matters most.",
-    "plan must name a test condition: cueMs 200 or 1000, and switchRate 0.25 or 0.75. These are the only values accepted.",
+    "plan must name a test condition: cueMs 200 or 1000, and switchRate 0.25 or 0.75. 500 and 0.5 are the baseline values in the payload; returning them is rejected.",
     "Your shift must follow from the plan you chose. cue200 and switch75 are the harder conditions, so you expect a larger switch cost than the baseline: a positive shift. cue1000 and switch25 are the easier conditions, so a smaller cost: a negative shift. A shift of zero is never a prediction.",
     "The page writes its own sentence from your reading and numbers. Never write that sentence yourself."
   ].join(" ");
@@ -80,7 +80,7 @@ window.AI = (function () {
             size: { mean: round1(analysis.byRule.size.mean), n: analysis.byRule.size.n }
           }
         : null,
-      condition: { cueMs: 500, switchRate: 0.5 }
+      baselineCondition: { cueMs: 500, switchRate: 0.5, note: "the block you predict is NOT this one; never return 500 or 0.5 as the plan" }
     };
   }
 

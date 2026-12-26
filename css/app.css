@@ -273,7 +273,7 @@ html[dir="rtl"] table.data th{ text-transform:none; letter-spacing:0; }
 .card--sealed{ border:1px dashed var(--rule-strong); box-shadow:var(--shadow); }
 .chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--rule-strong); border-radius:3px; padding:3px 8px; font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-2); white-space:nowrap; max-width:100%; overflow-wrap:normal; word-break:keep-all; }
 html[dir="rtl"] .chip{ text-transform:none; letter-spacing:0; font-family:"IBM Plex Sans Arabic",var(--sans); font-size:11px; }
-html[dir="rtl"] :is(.btn,.field__note,.break__count,.figcap,.cibar__label,.axis,.app__bar,.fact__n,.method__body .num,.hero__meta,.app__hint p){ letter-spacing:0; }
+html[dir="rtl"] :is(.btn,.app__hint button,.field__top,.field__top .mono,.field__note,.break__count,.figcap,.cibar__label,.axis,.app__bar,.app__legend,.fact__n,.method__body .num,.hero__meta,.app__hint p,.rule-pair,.chip,.label,.specs__k,.result__ci,.result__unit,.result__num,table.data th,details.jsonbox summary,.app__cue,.field__cue){ letter-spacing:0; }
 .chip--ok{ border-color:var(--accent); color:var(--accent); }
 .chip--warn{ border-color:#B4593A; color:#B4593A; }
 html[data-theme="dark"] .chip--warn{ border-color:#E0937A; color:#E0937A; }
