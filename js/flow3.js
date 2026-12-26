@@ -69,6 +69,9 @@
       return;
     }
 
+    /* The check judges the prediction against the block that just ran, so the
+       sentence must be rebuilt on that block's numbers, not the baseline's. */
+    S.plan.sentence = AI.sentence(S.plan, S.predictionAnalysis || S.analysis, F);
     main.innerHTML = payloadView(S.payload) + interpretationView() + checkView();
     const again = document.getElementById("run-again");
     if (again) again.addEventListener("click", () => { window.App.resetSession(); location.hash = "#/start"; if (location.hash === "#/start") window.App.render(); });
