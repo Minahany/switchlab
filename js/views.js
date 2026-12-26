@@ -77,7 +77,7 @@ window.Views = (function () {
           </div>
           <div class="figure">
             <div class="figure__title">${esc(T("home.figSub"))}</div>
-            <div class="figure__sub">${esc(T("common.illustrative"))} · <bdi dir="ltr">${AI.USUAL_RANGE.point} ${esc(T("common.ms"))}</bdi> · ${esc(T("common.ciShort"))} <bdi dir="ltr">${AI.USUAL_RANGE.lo}–${AI.USUAL_RANGE.hi}</bdi></div>
+            <div class="figure__sub">${esc(T("common.illustrative"))} · <bdi dir="ltr">${AI.USUAL_RANGE.point}</bdi> ${esc(T("common.ms"))} · ${esc(T("common.ciShort"))} <bdi dir="ltr">${AI.USUAL_RANGE.lo}–${AI.USUAL_RANGE.hi}</bdi></div>
             ${cibar({ point: AI.USUAL_RANGE.point, lo: AI.USUAL_RANGE.lo, hi: AI.USUAL_RANGE.hi, min: 0, max: 200 })}
           </div>
         </div>

@@ -91,7 +91,7 @@
                 <tbody>
                   <tr><td>${esc(T("result.accSwitch"))}</td><td class="n">${accPct(a.accuracySwitch)}</td></tr>
                   <tr><td>${esc(T("result.accRepeat"))}</td><td class="n">${accPct(a.accuracyRepeat)}</td></tr>
-                  <tr class="sum"><td>${esc(T("result.accCost"))}</td><td class="n">${a.accuracyCost == null ? "—" : `<bdi dir="ltr">${(Math.abs(a.accuracyCost) < 0.005 ? "0" : Math.round(a.accuracyCost * 100)) + " " + esc(T("common.pp"))}</bdi>`}</td></tr>
+                  <tr class="sum"><td>${esc(T("result.accCost"))}</td><td class="n">${a.accuracyCost == null ? "—" : `<bdi dir="ltr">${(Math.abs(a.accuracyCost) < 0.005 ? "0" : Math.round(a.accuracyCost * 100))}</bdi> ${esc(T("common.pp"))}`}</td></tr>
                 </tbody>
               </table>
             </div>
