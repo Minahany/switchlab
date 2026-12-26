@@ -136,7 +136,7 @@
         <div class="wrap" style="padding-block-end:var(--sec)">
           <hr class="rule">
           <div class="btn-row mt32" style="justify-content:space-between">
-            <span class="small muted">${esc(T("result.prereg"))}</span>
+            <span class="small muted">${a.enough ? esc(T("result.prereg")) : esc(F("result.notEnoughLine", usedSwitch, usedRepeat))}</span>
             ${a.enough
               ? `<a class="btn btn--primary" href="#/ai">${esc(T("result.nextAi"))}</a>`
               : `<a class="btn" href="#/">${esc(T("common.again"))}</a>`}

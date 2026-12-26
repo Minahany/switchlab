@@ -9,20 +9,13 @@ window.AI = (function () {
   const SYSTEM_PROMPT = [
     "You are the planning component of a three-task switching experiment: shape, colour and size share two response keys.",
     "You receive measured summary statistics from one participant, as JSON.",
-    "Reply with JSON only, no prose outside it, in this exact shape:",
-    '{"interpretation":"<=80 words","condition":"cue200|cue1000|switch75|switch25","rule":"shape|colour|size","reason":"<=25 words","predictedLow":number,"predictedHigh":number}',
-    "The payload gives difference.sign, difference.direction and difference.point. Never state a direction that contradicts them: if the sign is negative, say switch trials were faster and the switch cost is negative; if positive, say slower and positive. Never say increase when the sign is negative.",
-    "The interpretation must contain one sentence explaining the gap between your predicted interval and the measured difference: quote the measured difference and say why your prediction still sits where it does (a single short block is noisy, and the usual range is given in the payload).",
-    "If difference.point falls outside predictedLow..predictedHigh, say plainly that the interval missed the measured value, and never claim the measurement landed inside the interval.",
-    "The interpretation describes the measured numbers, not the person.",
-    "Never mention diagnosis, disorders, intelligence, ability, brain structure, ADHD or impairment. Never use the words significant or significance: this page runs no significance test. Say the two are close, or that there is no clear difference.",
-    "condition must be exactly one of these four strings: cue200, cue1000, switch75, switch25. rule must be exactly one of: shape, colour, size.",
-    "Pick the condition whose literature-backed effect best tests this participant's switch cost:",
-    "cue200 = shorter preparation, expected larger cost; cue1000 = longer preparation, expected smaller cost;",
-    "switch75 = more switching, harder; switch25 = less switching, easier.",
-    "rule is the dimension the next block should open with: shape, colour or size. Choose the one where the measured per-rule means suggest preparation matters most.",
-    "predictedLow and predictedHigh are the switch cost for the next block: the difference between the switch and repeat means, in ms, never a raw response time. Usual switch cost is 0 to 60 ms.",
-    "predictedLow < predictedHigh, both within 0 and 600."
+    "Reply with JSON only. No sentences, no explanation, no advice. Exact shape:",
+    '{"plan":{"cueMs":200|500|1000,"switchRate":0.25|0.5|0.75,"rule":"shape|colour|size"},"prediction":{"point":number,"lo":number,"hi":number},"reading":"near_zero|positive|negative|unstable"}',
+    "prediction is the switch cost for the next block in ms: the difference between the switch and repeat means, never a raw response time. Usual switch cost is 0 to 60 ms. lo < point < hi, all between 0 and 600.",
+    "reading classifies the measured difference in the payload: near_zero when difference.ciIncludesZero is true; positive when the point is above zero and the interval excludes zero; negative when it is below zero and the interval excludes zero; unstable only when the interval is wider than 150 ms.",
+    "plan picks the condition that best tests this participant's switch cost: cueMs 200 is shorter preparation and a larger cost is expected; cueMs 1000 is longer preparation and a smaller cost is expected; switchRate 0.75 is more switching and harder; switchRate 0.25 is less switching and easier. 500 and 0.5 are the baseline values.",
+    "plan.rule is the dimension the next block opens with: shape, colour or size. Choose the one where the per-rule means suggest preparation matters most.",
+    "The page writes its own sentence from your reading and numbers. Never write that sentence yourself."
   ].join(" ");
 
   function payloadFrom(analysis, session) {
@@ -93,45 +86,75 @@ window.AI = (function () {
 
   const BANNED = /(adhd|diagnos|disorder|intellig|brain|impaired|impairment|iq\b|dyslex|autis|deficit|smart|stupid|talent|gifted|تشخيص|اضطراب|ذكاء|دماغ|إعاق|توحد|فرط الحركة|ضعف القدر)/i;
 
+  const READINGS = ["near_zero", "positive", "negative", "unstable"];
+
+  /* The page's own classification of the measured difference. The model's
+     reading is checked against this, and this wins if the model disagrees. */
+  function pageReadingOf() {
+    const a = window.SL && window.SL.analysis;
+    if (!a || !a.ci) return null;
+    const lo = a.ci.lo, hi = a.ci.hi, point = a.ci.point;
+    if (hi - lo > 150) return "unstable";
+    if (lo <= 0 && hi >= 0) return "near_zero";
+    return point > 0 ? "positive" : point < 0 ? "negative" : "near_zero";
+  }
+
+  function conditionFrom(cueMs, switchRate) {
+    if (cueMs === 200) return "cue200";
+    if (cueMs === 1000) return "cue1000";
+    if (switchRate === 0.75) return "switch75";
+    if (switchRate === 0.25) return "switch25";
+    return "switch75";
+  }
+
+  /* The sentence is written here, from the plan's reading and the measured
+     numbers, so it cannot contradict them. */
+  function sentence(plan, analysis, F) {
+    const ci = analysis && analysis.ci;
+    if (!ci) return "";
+    const sw = Math.round(analysis.meanSwitch), rp = Math.round(analysis.meanRepeat);
+    const d = Math.round(ci.point), lo = Math.round(ci.lo), hi = Math.round(ci.hi);
+    const reading = READINGS.includes(plan.reading) ? plan.reading : "near_zero";
+    let out = F("ai.sent.means", sw, rp, d);
+    out += " " + F("ai.sent." + reading, lo, hi);
+    const inside = plan.predictedLow <= ci.point && ci.point <= plan.predictedHigh;
+    out += " " + (inside ? F("ai.sent.predIn", plan.predictedLow, plan.predictedHigh) : F("ai.sent.predOut", plan.predictedLow, plan.predictedHigh));
+    return out;
+  }
+
   function validate(raw) {
     if (!raw || typeof raw !== "object") return { ok: false, why: "not an object" };
-    const text = String(raw.interpretation || "").trim();
-    const reason = String(raw.reason || "").trim();
-    const condition = String(raw.condition || "").trim();
-    if (!text) return { ok: false, why: "empty interpretation" };
-    if (I18N.lang === "ar") {
-      const letters = text.replace(/[^A-Za-z\u0600-\u06FF]/g, "");
-      const arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
-      if (arabic < 20 || arabic / Math.max(1, letters.length) < 0.35) return { ok: false, why: "reply not in Arabic" };
-    }
-    const point = window.SL && window.SL.analysis && window.SL.analysis.ci ? window.SL.analysis.ci.point : null;
-    if (point != null && point < 0 && /(increase|higher|slower|زيادة|أعلى|أبطأ)/i.test(text) && !/(negative|سالب|أسرع)/i.test(text)) {
-      return { ok: false, why: "direction contradicts the measured sign" };
-    }
-    if (BANNED.test(text) || BANNED.test(reason)) return { ok: false, why: "diagnosis language" };
-    if (!CONDITIONS.includes(condition)) return { ok: false, why: "condition not in menu" };
-    const rule = String(raw.rule || "").trim().toLowerCase();
-    if (!RULE_MENU.includes(rule)) return { ok: false, why: "rule not in menu" };
-    let lo = Number(raw.predictedLow), hi = Number(raw.predictedHigh);
-    if (!isFinite(lo) || !isFinite(hi)) return { ok: false, why: "interval not numeric" };
-    if (lo > hi) [lo, hi] = [hi, lo];
+    const plan = raw.plan || {};
+    const pred = raw.prediction || {};
+    const cueMs = Number(plan.cueMs);
+    const switchRate = Number(plan.switchRate);
+    if ([200, 500, 1000].indexOf(cueMs) === -1) return { ok: false, why: "cueMs not in menu" };
+    if ([0.25, 0.5, 0.75].indexOf(switchRate) === -1) return { ok: false, why: "switchRate not in menu" };
+    const rule = String(plan.rule || "").trim().toLowerCase();
+    if (RULE_MENU.indexOf(rule) === -1) return { ok: false, why: "rule not in menu" };
+    let lo = Number(pred.lo), hi = Number(pred.hi), point = Number(pred.point);
+    if (!isFinite(lo) || !isFinite(hi) || !isFinite(point)) return { ok: false, why: "prediction not numeric" };
+    if (lo > hi) { const t = lo; lo = hi; hi = t; }
     lo = clamp(lo, 0, 600); hi = clamp(hi, 0, 600);
     if (hi - lo < 5) hi = Math.min(600, lo + 5);
+    point = clamp(point, lo, hi);
     const mid = (lo + hi) / 2;
-    if (mid > 120) return { ok: false, why: "predicted range looks like a raw response time, not a switch cost" };
+    if (mid > 120) return { ok: false, why: "prediction looks like a raw response time, not a switch cost" };
     const measured = window.SL && window.SL.analysis && window.SL.analysis.ci ? window.SL.analysis.ci.point : null;
-    if (measured != null && Math.abs(mid - measured) > 100) return { ok: false, why: "predicted range is more than 100 ms away from the measured switch cost" };
-    return {
-      ok: true,
-      plan: {
-        interpretation: text.split(/\s+/).slice(0, 90).join(" "),
-        reason: reason.split(/\s+/).slice(0, 30).join(" "),
-        condition,
-        rule,
-        predictedLow: Math.round(lo),
-        predictedHigh: Math.round(hi)
-      }
+    if (measured != null && Math.abs(mid - measured) > 100) return { ok: false, why: "prediction is more than 100 ms away from the measured switch cost" };
+    const reading = String(raw.reading || "").trim().toLowerCase();
+    if (READINGS.indexOf(reading) === -1) return { ok: false, why: "reading not in menu" };
+    const out = {
+      condition: conditionFrom(cueMs, switchRate),
+      rule, cueMs, switchRate,
+      predictedLow: Math.round(lo), predictedHigh: Math.round(hi), predictedPoint: Math.round(point),
+      reading, source: "model"
     };
+    const pageReading = pageReadingOf();
+    if (pageReading && reading !== pageReading) {
+      return { ok: false, why: "reading does not match the measured interval", plan: out };
+    }
+    return { ok: true, plan: out };
   }
 
   function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
@@ -175,8 +198,12 @@ window.AI = (function () {
       rule = entries[0][0];
     }
     return {
-      interpretation: null, reason, condition, rule,
-      predictedLow: lo, predictedHigh: hi, source: "rule"
+      condition, rule, reason,
+      cueMs: condition === "cue200" ? 200 : condition === "cue1000" ? 1000 : 500,
+      switchRate: condition === "switch75" ? 0.75 : condition === "switch25" ? 0.25 : 0.5,
+      predictedLow: lo, predictedHigh: hi, predictedPoint: Math.round((lo + hi) / 2),
+      reading: pageReadingOf() || "near_zero",
+      source: "rule"
     };
   }
 
@@ -185,40 +212,43 @@ window.AI = (function () {
   const AR_TAIL = "تذكير أخير قبل الرد: التفسير والسبب بالعربية الفصحى فقط وبجمل كاملة، بلا أي كلمة إنجليزية، والتوقع بين 0 و120 مللي ثانية.";
 
   function systemFor() {
-    return I18N.lang === "ar" ? AR_NOTE + SYSTEM_PROMPT + " " + AR_TAIL : SYSTEM_PROMPT;
+    return SYSTEM_PROMPT;
   }
 
   async function ask(payload) {
     const started = performance.now();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25000);
+    const send = (system, signal) => fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ promptVersion: 2, lang: "en", system, payload }),
+      signal
+    });
     try {
-      const res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ promptVersion: 1, lang: I18N.lang, system: systemFor(), payload }),
-        signal: controller.signal
-      });
+      const res = await send(systemFor(), controller.signal);
       const latency = Math.round(performance.now() - started);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       const model = data.model || "unknown model";
       const first = validate(data.result || data);
-      if (first.ok) return { ok: true, plan: first.plan, model, latency, at: new Date() };
-      /* one re-ask, then fall back */
+      if (first.ok) return { ok: true, plan: first.plan, model, latency, at: new Date(), raw: data.result };
+      /* one re-ask, then the page's own reading if the plan itself is usable */
       const c2 = new AbortController();
       const t2 = setTimeout(() => c2.abort(), 15000);
-      const res2 = await fetch(WORKER_URL, { signal: c2.signal,
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ promptVersion: 1, lang: I18N.lang, system: systemFor() + " Your previous reply broke a rule (" + first.why + "). Fix it. Reply with JSON only, with no diagnosis or ability language." + (I18N.lang === "ar" ? " اكتب التفسير والسبب بالعربية الفصحى فقط." : ""), payload })
-      });
+      const res2 = await send(systemFor() + " Your previous reply broke a rule (" + first.why + "). Fix it and reply with the JSON object only.", c2.signal);
       clearTimeout(t2);
       if (!res2.ok) throw new Error("HTTP " + res2.status);
       const data2 = await res2.json();
       const second = validate(data2.result || data2);
-      if (second.ok) return { ok: true, plan: second.plan, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true };
-      return { ok: false, why: second.why, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date() };
+      if (second.ok) return { ok: true, plan: second.plan, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, raw: data2.result };
+      if (second.plan && second.why === "reading does not match the measured interval") {
+        const fixed = Object.assign({}, second.plan);
+        fixed.reading = pageReadingOf() || fixed.reading;
+        fixed.readingFromPage = true;
+        return { ok: true, plan: fixed, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, readingFromPage: true, raw: data2.result };
+      }
+      return { ok: false, why: second.why, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), raw: data2.result };
     } catch (err) {
       return { ok: false, why: err && err.message ? err.message : "request failed", latency: Math.round(performance.now() - started), at: new Date() };
     } finally {
@@ -251,5 +281,5 @@ window.AI = (function () {
     return t;
   }
 
-  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp };
+  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp, sentence, pageReadingOf };
 })();

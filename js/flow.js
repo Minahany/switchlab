@@ -140,15 +140,20 @@ window.Flow = (function () {
   }
 
   function quitRun() {
+    const wasRun = (location.hash.replace(/^#/, "") || "/") === "/run";
     Experiment.abort();
     S.busy = false;
     window.App.setChrome(true);
     document.getElementById("field").hidden = true;
     document.body.style.overflow = "";
     window.App.resetSession();
-    window.App.toast(T("run.quitYes"));
-    location.hash = "#/";
-    if (location.hash === "#/") window.App.render();
+    window.App.toast(T("run.quitDone"));
+    if (wasRun) {
+      location.hash = "#/";
+      if (location.hash === "#/") window.App.render();
+    } else {
+      window.App.render();
+    }
   }
 
   return { start, run, breakScreen, paramsFor, BLOCK_N, BASELINE_BLOCKS };

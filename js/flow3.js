@@ -48,9 +48,11 @@
       S.ai = {
         payload, model: res.ok ? (res.model || "cloudflare workers ai") : "no model",
         latency: res.latency, at: res.at || new Date(),
-        ok: !!res.ok, why: res.why || null, retried: !!res.retried
+        ok: !!res.ok, why: res.why || null, retried: !!res.retried,
+        raw: res.raw || null, readingFromPage: !!res.readingFromPage
       };
       S.plan = plan;
+      S.plan.sentence = AI.sentence(plan, S.analysis, F);
       S.committedAt = new Date();
       if (!res.ok) window.App.toast(T("toast.offline"));
       window.App.render();
@@ -104,20 +106,32 @@
 
   function interpretationView() {
     const a = S.ai;
+    const p = S.plan;
+    const raw = a && a.raw ? JSON.stringify(a.raw, null, 1) : null;
     return `
         <div class="wrap section" style="padding-block-start:0">
           <div class="card">
             <div class="card__head">
-              <span class="label">${esc(T("ai.interpTitle"))}</span>
+              <span class="label">${esc(T("ai.decidedTitle"))}</span>
               <span class="chip">${esc(a.ok ? T("ai.aiChip") : T("ai.fallbackChip"))}</span>
             </div>
             <div class="card__body">
-              ${S.plan.interpretation
-                ? `<p class="interpretation">${esc(S.plan.interpretation)}</p>`
-                : `<p class="interpretation muted">${esc(T("ai.fallbackChip"))} — ${esc(S.plan.reason)}</p>`}
+              <p class="interpretation">${esc(p.sentence || "")}</p>
+              <div class="specs mt24">
+                <div class="specs__row"><span class="specs__k">${esc(T("ai.readingLabel"))}</span><span class="specs__v">${esc((T("ai.readingName") && T("ai.readingName")[p.reading]) || p.reading || "—")}</span></div>
+                <div class="specs__row"><span class="specs__k">${esc(T("ai.predictTitle"))}</span><span class="specs__v mono">${p.predictedLow}–${p.predictedHigh} ${esc(T("common.ms"))}</span></div>
+                <div class="specs__row"><span class="specs__k">${esc(T("ai.planTitle"))}</span><span class="specs__v">${esc(F("ai.conditionName." + p.condition))}</span></div>
+                <div class="specs__row"><span class="specs__k">${esc(T("ai.ruleTitle"))}</span><span class="specs__v">${esc((T("ai.ruleName") && T("ai.ruleName")[p.rule]) || p.rule || "—")}</span></div>
+                ${p.source === "rule" ? `${p.source === "rule" ? `<div class="specs__row"><span class="specs__k">${esc(T("ai.planReason"))}</span><span class="specs__v">${esc(p.reason || "—")}</span></div>` : ""}` : ""}
+              </div>
+              <p class="small muted mt16">${esc(T("ai.wordingNote"))}</p>
+              <details class="jsonbox mt16">
+                <summary>${esc(T("ai.rawReply"))}</summary>
+                <pre class="json mt16">${esc(raw || "—")}</pre>
+              </details>
               <div class="kv mt16">
                 <span class="mono">${esc(F("ai.modelLine", a.model, clock(a.at), a.latency))}</span>
-                ${a.retried ? `<span class="mono">re-asked once</span>` : ""}
+                ${a.retried ? `<span class="mono">${esc(T("ai.retried"))}</span>` : ""}
                 ${a.why ? `<span class="mono">${esc(a.why)}</span>` : ""}
               </div>
             </div>
@@ -216,7 +230,7 @@
                   <span class="bar__track"><span class="bar__band" style="background:var(--accent-soft);inset-inline-start:${Math.max(0, (actual.lo / maxVal) * 100)}%;width:${Math.max(1, ((actual.hi - actual.lo) / maxVal) * 100)}%"></span>
                   <span class="bar__fill bar__fill--accent" style="width:${Math.min(100, (Math.abs(actual.point) / maxVal) * 100)}%"></span></span></div>` : ""}
               </div>
-              <div class="axis"><span>0</span><span>${maxVal} ${esc(T("common.ms"))}</span></div>
+              <div class="axis"><span>0</span><span>${Math.round(maxVal)} ${esc(T("common.ms"))}</span></div>
               ${S.predictionAnalysis ? `
               <div class="label mt32">${esc(T("result.spread"))}</div>
               <div class="mt16" style="display:grid;gap:10px">
@@ -233,7 +247,7 @@
                 </tbody>
               </table>
               <p class="small muted mt16">${esc(T("ai.checkNote"))}</p>
-              <p class="notice mt16">${esc(T("ai.errorNote"))}</p>
+              ${err(aiPoint) > err(base) ? `<p class="notice mt16">${esc(T("ai.errorNote"))}</p>` : ""}
             </div>
           </div>
         </div>

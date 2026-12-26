@@ -35,6 +35,8 @@ window.EN = {
       ["0", "camera, account, or upload of your raw trials."]
     ],
     whyTitle: "Why it matters",
+    sourcesLabel: "Sources: Sohn 2000; Dosenbach 2006; Hyafil 2009 —",
+    sourcesLink: "full reference list",
     whyLead: "Task switching is one of the cheapest things to measure about attention, and one of the easiest to fake. We built the measurement first, then put an AI inside it.",
     why: [
       "Multitasking is not parallel work. It is rapid switching, and each switch has a price you do not feel.",
@@ -100,7 +102,8 @@ window.EN = {
     breakCount: (s) => `${s} s`,
     quitTitle: "Leave the experiment?",
     quitBody: "The trials you have done so far will be discarded.",
-    quitYes: "Leave", quitNo: "Keep going"
+    quitYes: "Leave", quitNo: "Keep going",
+    quitDone: "Session cancelled. Nothing from it was saved.",
   },
   result: {
     eyebrow: "Your result",
@@ -146,6 +149,7 @@ window.EN = {
     tallyNone: "This is the first session on this device, so there is no running tally yet.",
     tally: (n, ai, per) => `${n} ${n === 1 ? "session" : "sessions"}. Mean absolute error: AI ${ai} ms, persistence baseline ${per} ms.`,
     prereg: "Success means the AI beats the persistence baseline over repeated runs. One run proves nothing.",
+    notEnoughLine: (sw, rp) => `15 usable trials are needed in each condition; you have ${sw} switch and ${rp} repeat.`,
     shareNote: "The share card is a PNG drawn in this page. It carries the number, the interval and the demo line."
   },
   ai: {
@@ -157,6 +161,22 @@ window.EN = {
     notSent: "Not sent: your name, your keystrokes, your device, your timing hardware, or any raw trial.",
     modelLine: (model, at, ms) => `${model} · \u2068${at}\u2069 · ${ms} ms`,
     interpTitle: "Interpretation",
+    retried: "re-asked once",
+    decidedTitle: "What the AI decided",
+    wordingNote: "Wording by the page; the decision and the prediction are the model's.",
+    rawReply: "Raw model reply",
+    readingLabel: "Reading",
+    readingName: { near_zero: "no measurable difference", positive: "positive cost", negative: "negative cost", unstable: "unstable" },
+    sent: {
+      means: (sw, rp, d) => `Switch trials averaged ${sw} ms and repeat trials ${rp} ms, a difference of ${d} ms.`,
+      near_zero: (lo, hi) => `The interval runs from ${lo} to ${hi} ms and includes zero, so the switch cost is not distinguishable from zero in this session.`,
+      positive: (lo, hi) => `The interval runs from ${lo} to ${hi} ms and excludes zero, so the switch cost is positive: switch trials were slower than repeat trials.`,
+      negative: (lo, hi) => `The interval runs from ${lo} to ${hi} ms and excludes zero, so the switch cost is negative: switch trials were faster than repeat trials.`,
+      unstable: (lo, hi) => `The interval runs from ${lo} to ${hi} ms, which is wide, so this session's measurement is unstable.`,
+      predIn: (plo, phi) => `The block was predicted between ${plo} and ${phi} ms, and the measured value falls inside that range.`,
+      predOut: (plo, phi) => `The block was predicted between ${plo} and ${phi} ms, so the range missed the measured value; a single short block is noisy.`
+    },
+
     ruleTitle: "Opening rule",
     ruleName: { shape: "shape", colour: "colour", size: "size" },
     guardNote: "A guard rejects diagnosis or ability language in the model's text and re-asks once. If it still fails, the page falls back to the rule-based plan.",
