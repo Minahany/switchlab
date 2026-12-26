@@ -225,7 +225,7 @@
             <div>
               <div class="label">${esc(T("ai.baselines"))}</div>
               <div class="bars mt16">
-                <div class="bar"><span class="bar__name">${esc(T("ai.persistence"))}</span><span class="bar__val">${base} ${esc(T("common.ms"))}</span>
+                <div class="bar"><span class="bar__name">${esc(T("ai.persistence"))}</span><span class="bar__val">${(Math.round(base * 10) / 10).toFixed(1)} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (Math.abs(base) / 400) * 100)}%"></span></span></div>
                 <div class="bar"><span class="bar__name">${esc(T("ai.prior"))}</span><span class="bar__val">${PRIOR} ${esc(T("common.ms"))}</span>
                   <span class="bar__track"><span class="bar__fill" style="width:${Math.min(100, (PRIOR / 400) * 100)}%"></span></span></div>
