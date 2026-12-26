@@ -133,6 +133,7 @@
   routes["/start"] = function () {
     ensureSession();
     main.innerHTML = Views.start(S.mapping);
+    S.mappingShown = JSON.stringify(S.mapping);
     document.getElementById("begin").addEventListener("click", () => Flow.start(false));
     document.getElementById("skip-practice").addEventListener("click", () => Flow.start(true));
   };
