@@ -61,7 +61,8 @@
     const cue = document.getElementById("ha-cue");
     const stim = document.getElementById("ha-stim");
     if (!run) return;
-    const mapping = Experiment.makeMapping();
+    /* the home demo must show the same mapping as the session */
+    const mapping = S.mapping || (S.mapping = Experiment.makeMapping());
     Experiment.paintRules(mapping, "app-rules");
     let busy = false;
 

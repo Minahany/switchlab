@@ -191,7 +191,9 @@
       experiment: "SWITCHLAB task-switching",
       startedAt: S.startedAt ? S.startedAt.toISOString() : null,
       mapping: S.mapping,
-      design: { fixationMs: 500, cueMs: 500, maxResponseMs: 2500, blankMs: 350, trialsPerBlock: 17, baselineBlocks: 3 },
+      design: { fixationMs: 500, maxResponseMs: 2500, blankMs: 350, trialsPerBlock: 17, baselineBlocks: 3 },
+      blocks: S.blocks.map((b, i) => ({ index: i, params: b.params || null, trials: b.trials.length })),
+      predictionBlock: S.prediction ? { params: S.prediction.params || null, trials: S.prediction.trials.length } : null,
       baseline: a ? {
         counts: a.counts, meanSwitch: a.meanSwitch, meanRepeat: a.meanRepeat,
         switchCost: a.ci, accuracy: { switch: a.accuracySwitch, repeat: a.accuracyRepeat },

@@ -439,6 +439,8 @@ window.Experiment = (function () {
       else usable.push(t);
       prevError = !t.correct;
     }
+    /* the three response rows must add up to the presented total exactly */
+    counts.miss = counts.presented - counts.correct - counts.wrong;
     const sw = usable.filter((t) => t.condition === "switch").map((t) => t.rt);
     const rp = usable.filter((t) => t.condition === "repeat").map((t) => t.rt);
     const ci = Stats.bootstrapDiff(sw, rp, 1000);

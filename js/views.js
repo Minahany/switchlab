@@ -77,8 +77,8 @@ window.Views = (function () {
           </div>
           <div class="figure">
             <div class="figure__title">${esc(T("home.figSub"))}</div>
-            <div class="figure__sub">${esc(T("common.illustrative"))} · <bdi dir="ltr">84 ${esc(T("common.ms"))}</bdi> · ${esc(T("common.ciShort"))} <bdi dir="ltr">31–140</bdi></div>
-            ${cibar({ point: 84, lo: 31, hi: 140, min: 0, max: 200 })}
+            <div class="figure__sub">${esc(T("common.illustrative"))} · <bdi dir="ltr">38 ${esc(T("common.ms"))}</bdi> · ${esc(T("common.ciShort"))} <bdi dir="ltr">18–58</bdi></div>
+            ${cibar({ point: 38, lo: 18, hi: 58, min: 0, max: 120 })}
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ window.EN = {
   nav: { experiment: "Experiment", why: "Why it matters", method: "Method", about: "About", theme: "Theme" },
   foot: {
     note: "A task-switching experiment. Behavioural data, not brain imaging. Not a diagnosis.",
+    source: "Source",
     read: "Read", open: "Open", readme: "README", citations: "Citations",
     credit: "Designed and built by Mina Hany, with the help of AI assistants.",
     demo: "A demo of the method, not a product."
