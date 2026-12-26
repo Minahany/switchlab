@@ -10,13 +10,13 @@ window.AI = (function () {
     "You are the planning component of a three-task switching experiment: shape, colour and size share two response keys.",
     "You receive measured summary statistics from one participant, as JSON. difference.point is that participant's measured switch cost in ms.",
     "Reply with JSON only. No sentences, no explanation, no advice. Exact shape:",
-    '{"plan":{"cueMs":200|500|1000,"switchRate":0.25|0.5|0.75,"rule":"shape|colour|size"},"prediction":{"shift":number,"band":number},"reading":"near_zero|positive|negative|unstable"}',
+    '{"plan":{"cueMs":200|1000,"switchRate":0.25|0.75,"rule":"shape|colour|size"},"prediction":{"shift":number,"band":number},"reading":"near_zero|positive|negative|unstable"}',
     "prediction.shift is the CHANGE you expect in the switch cost for the next block, in ms, relative to the measured baseline: positive if the next block's cost will be higher than the baseline, negative if lower, between -100 and 100. Do not restate the baseline level and do not copy its interval; predict the change.",
     "prediction.band is half the width of your predicted interval, between 10 and 80 ms. The page builds the interval as baseline + shift, plus or minus band.",
     "reading classifies the measured baseline difference: near_zero when difference.ciIncludesZero is true; positive when the point is above zero and the interval excludes zero; negative when it is below zero and the interval excludes zero; unstable only when the interval is wider than 150 ms.",
     "plan picks the condition that best tests this participant's switch cost: cueMs 200 is shorter preparation and a larger cost is expected; cueMs 1000 is longer preparation and a smaller cost is expected; switchRate 0.75 is more switching and harder; switchRate 0.25 is less switching and easier. 500 and 0.5 are the baseline values.",
     "plan.rule is the dimension the next block opens with: shape, colour or size. Choose the one where the per-rule means suggest preparation matters most.",
-    "The plan must name one of the four test conditions, never the baseline pair 500 with 0.5: pick cueMs 200, or cueMs 1000, or switchRate 0.75, or switchRate 0.25.",
+    "plan must name a test condition: cueMs 200 or 1000, and switchRate 0.25 or 0.75. These are the only values accepted.",
     "Your shift must follow from the plan you chose. cue200 and switch75 are the harder conditions, so you expect a larger switch cost than the baseline: a positive shift. cue1000 and switch25 are the easier conditions, so a smaller cost: a negative shift. A shift of zero is never a prediction.",
     "The page writes its own sentence from your reading and numbers. Never write that sentence yourself."
   ].join(" ");
@@ -201,17 +201,23 @@ window.AI = (function () {
     return { lo, hi, point: Math.round(centre) };
   }
 
+  /* True when the model's own reading disagrees with the interval it was given. */
+  function readingConflicts(reading, ci) {
+    if (!ci) return false;
+    const own = readingFromCi(ci);
+    return !!reading && reading !== own;
+  }
+
   function validate(raw) {
     if (!raw || typeof raw !== "object") return { ok: false, why: "not an object" };
     const plan = raw.plan || {};
     const pred = raw.prediction || {};
     const cueMs = Number(plan.cueMs);
     const switchRate = Number(plan.switchRate);
-    if ([200, 500, 1000].indexOf(cueMs) === -1) return { ok: false, why: "cueMs not in menu" };
-    if ([0.25, 0.5, 0.75].indexOf(switchRate) === -1) return { ok: false, why: "switchRate not in menu" };
+    if ([200, 1000].indexOf(cueMs) === -1) return { ok: false, why: "cueMs not in menu" };
+    if ([0.25, 0.75].indexOf(switchRate) === -1) return { ok: false, why: "switchRate not in menu" };
     const rule = String(plan.rule || "").trim().toLowerCase();
     if (RULE_MENU.indexOf(rule) === -1) return { ok: false, why: "rule not in menu" };
-    if (cueMs === 500 && switchRate === 0.5) return { ok: false, why: "plan is the baseline pair and tests nothing" };
     const shift = Number(pred.shift), band = Number(pred.band);
     if (!isFinite(shift) || !isFinite(band)) return { ok: false, why: "prediction needs a numeric shift and band" };
     if (shift < -100 || shift > 100) return { ok: false, why: "shift is outside -100 to 100 ms" };
@@ -228,16 +234,9 @@ window.AI = (function () {
       predictedLow: lo, predictedHigh: hi, predictedPoint: point, shift: Math.round(shift), band: Math.round(band),
       reading, source: "model"
     };
-    /* The sign of the shift has to follow from the condition the model chose:
-       the harder conditions raise the cost, the easier ones lower it. */
-    const hard = (cueMs === 200 ? 1 : 0) + (switchRate === 0.75 ? 1 : 0);
-    const easy = (cueMs === 1000 ? 1 : 0) + (switchRate === 0.25 ? 1 : 0);
-    if (hard && !easy && shift <= 0) return { ok: false, why: "shift sign contradicts the harder condition chosen", plan: out };
-    if (easy && !hard && shift >= 0) return { ok: false, why: "shift sign contradicts the easier condition chosen", plan: out };
-    const pageReading = pageReadingOf();
-    if (pageReading && reading !== pageReading) {
-      return { ok: false, why: "reading does not match the measured interval", plan: out };
-    }
+    /* The model's reading is kept exactly as returned. If it disagrees with the
+       numbers the page shows both, and says so on the card. */
+    out.readingConflicts = readingConflicts(reading, window.SL && window.SL.analysis ? window.SL.analysis.ci : null);
     return { ok: true, plan: out };
   }
 
@@ -328,25 +327,6 @@ window.AI = (function () {
       const data2 = await res2.json();
       const second = validate(data2.result || data2);
       if (second.ok) return { ok: true, plan: second.plan, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, raw: data2.raw || null };
-      if (second.plan && /^shift sign contradicts/.test(second.why)) {
-        /* the model picked a condition but gave the shift the wrong sign; the
-           page applies the sign the condition implies, keeping its magnitude */
-        const a = window.SL && window.SL.analysis;
-        const base = a && a.ci ? a.ci.point : 0;
-        const fixed = Object.assign({}, second.plan);
-        const magnitude = Math.max(10, Math.abs(fixed.shift) || 10);
-        fixed.shift = /harder/.test(second.why) ? magnitude : -magnitude;
-        const range = rangeFrom(base, fixed.shift, fixed.band);
-        fixed.predictedLow = range.lo; fixed.predictedHigh = range.hi; fixed.predictedPoint = range.point;
-        fixed.signFromPage = true;
-        return { ok: true, plan: fixed, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, raw: data2.raw || null };
-      }
-      if (second.plan && second.why === "reading does not match the measured interval") {
-        const fixed = Object.assign({}, second.plan);
-        fixed.reading = pageReadingOf() || fixed.reading;
-        fixed.readingFromPage = true;
-        return { ok: true, plan: fixed, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), retried: true, readingFromPage: true, raw: data2.raw || null };
-      }
       return { ok: false, why: second.why, model: data2.model || model, latency: Math.round(performance.now() - started), at: new Date(), raw: data2.raw || null };
     } catch (err) {
       return { ok: false, why: err && err.message ? err.message : "request failed", latency: Math.round(performance.now() - started), at: new Date() };
@@ -389,5 +369,5 @@ window.AI = (function () {
     console.error("SWITCHLAB sentence self-check error:", e);
   }
 
-  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck, rangeFrom };
+  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck, rangeFrom, readingConflicts };
 })();

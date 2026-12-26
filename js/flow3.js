@@ -120,6 +120,7 @@
             </div>
             <div class="card__body">
               <p class="interpretation">${esc(p.sentence || "")}</p>
+              ${p.readingConflicts ? `<p class="notice mt16">${esc(F("ai.readingConflict", (T("ai.readingName") && T("ai.readingName")[p.reading]) || p.reading, (T("ai.readingName") && T("ai.readingName")[AI.readingFromCi(S.predictionAnalysis && S.predictionAnalysis.ci || S.analysis.ci)]) || ""))}</p>` : ""}
               <div class="specs mt24">
                 <div class="specs__row"><span class="specs__k">${esc(T("ai.readingLabel"))}</span><span class="specs__v">${esc((T("ai.readingName") && T("ai.readingName")[p.reading]) || p.reading || "—")}</span></div>
                 <div class="specs__row"><span class="specs__k">${esc(T("ai.predictTitle"))}</span><span class="specs__v mono">${p.predictedLow}–${p.predictedHigh} ${esc(T("common.ms"))}</span></div>
