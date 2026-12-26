@@ -117,7 +117,7 @@ window.AI = (function () {
     const reading = READINGS.includes(plan.reading) ? plan.reading : "near_zero";
     let out = F("ai.sent.means", sw, rp, d);
     out += " " + F("ai.sent." + reading, lo, hi);
-    const inside = plan.predictedLow <= ci.point && ci.point <= plan.predictedHigh;
+    const inside = verdict(ci.point, plan) === "in";
     out += " " + (inside ? F("ai.sent.predIn", plan.predictedLow, plan.predictedHigh) : F("ai.sent.predOut", plan.predictedLow, plan.predictedHigh));
     return out;
   }
