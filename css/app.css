@@ -360,3 +360,11 @@ html[dir="rtl"] .result__sentence {
 
 html[dir="rtl"] .result__unit{ font-family:"IBM Plex Sans Arabic", var(--sans); letter-spacing:0; }
 html[dir="rtl"] .result__ci .val{ display:inline-block; direction:ltr; font-family:"IBM Plex Sans Arabic", var(--sans); }
+html[dir="rtl"] .result__num, html[dir="rtl"] .result__num .result__unit{
+  font-family:"IBM Plex Sans Arabic", var(--sans) !important;
+  letter-spacing:0 !important;
+}
+html[dir="rtl"] .result__num{ direction:ltr; unicode-bidi:isolate; display:inline-block; }
+html[dir="rtl"] .result__ci{ display:flex; flex-wrap:wrap; gap:.4em; align-items:baseline; }
+html[dir="rtl"] .result__ci .val{ order:2; direction:ltr; unicode-bidi:isolate; }
+html[dir="rtl"] .result__ci .lbl{ order:1; }
