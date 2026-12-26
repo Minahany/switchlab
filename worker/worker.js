@@ -7,8 +7,11 @@ const ALLOWED = [
   "http://127.0.0.1:8080"
 ];
 
-const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODELS = [
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/google/gemma-4-26b-a4b-it"
+];
 
 function cors(origin) {
   const ok = ALLOWED.includes(origin);
@@ -38,25 +41,34 @@ function extractJson(text) {
   try { return JSON.parse(s.slice(start, end + 1)); } catch (e) { return null; }
 }
 
+function textOf(out) {
+  if (!out) return "";
+  if (typeof out === "string") return out;
+  if (typeof out.response === "string" && out.response) return out.response;
+  if (Array.isArray(out.choices) && out.choices[0] && out.choices[0].message) return String(out.choices[0].message.content || "");
+  if (typeof out.result === "string" && out.result) return out.result;
+  if (out.result && typeof out.result.response === "string") return out.result.response;
+  try { return JSON.stringify(out).slice(0, 2000); } catch (e) { return ""; }
+}
+
 async function runModel(env, system, payload) {
   const messages = [
     { role: "system", content: system },
     { role: "user", content: JSON.stringify(payload) }
   ];
-  const attempts = [MODEL, FALLBACK_MODEL];
-  let lastErr = null;
-  for (const model of attempts) {
+  const errs = [];
+  for (const model of MODELS) {
     try {
       const out = await env.AI.run(model, { messages, max_tokens: 420, temperature: 0.2 });
-      const text = out && (out.response || out.result || "");
+      const text = textOf(out);
       const parsed = extractJson(text);
       if (parsed) return { model, parsed, text };
-      lastErr = new Error("unparseable model output");
+      errs.push(model + ": unparseable output <<" + String(text).slice(0, 100) + ">>");
     } catch (err) {
-      lastErr = err;
+      errs.push(model + ": " + String((err && err.message) || err).slice(0, 90));
     }
   }
-  throw lastErr || new Error("model failed");
+  throw new Error(errs.join(" | "));
 }
 
 export default {
@@ -79,7 +91,7 @@ export default {
       const out = await runModel(env, system, payload);
       return json({ model: out.model, result: out.parsed, raw: out.text.slice(0, 1200) }, 200, origin);
     } catch (err) {
-      return json({ error: "model unavailable", detail: String(err && err.message || err).slice(0, 200) }, 502, origin);
+      return json({ error: "model unavailable", detail: String(err && err.message || err).slice(0, 600) }, 502, origin);
     }
   }
 };
