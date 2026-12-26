@@ -46,3 +46,7 @@ Behavioural data, not brain imaging. Not a diagnosis. One session is noisy. No p
 ## Credits
 
 Designed and developed by Mina Hany, founder and developer, with help from AI tools. Built for the NeuroAI Hackathon.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
