@@ -324,6 +324,8 @@ html[dir="rtl"] details.jsonbox summary{ text-transform:none; letter-spacing:0; 
 .timeline{ margin-block-start:20px; display:grid; gap:0; }
 .timeline__row{ display:grid; grid-template-columns:120px 1fr 72px; align-items:center; gap:12px; padding:8px 0; border-block-end:1px solid var(--rule); font-family:var(--mono); font-size:12px; }
 .timeline__bar{ height:10px; border-radius:2px; background:var(--ink-2); }
+html[dir="rtl"] .timeline__row{ font-family:"IBM Plex Sans Arabic", var(--sans); letter-spacing:0; grid-template-columns:132px 1fr 84px; }
+.timeline__row > span:last-child{ white-space:nowrap; }
 .timeline__row:last-child{ border-block-end:0; }
 
 /* ---------- misc ---------- */
