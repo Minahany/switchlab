@@ -340,3 +340,20 @@ html[dir="rtl"] details.jsonbox summary{ text-transform:none; letter-spacing:0; 
 bdi[dir="ltr"] { unicode-bidi: isolate; }
 .result__num{ display:inline-block; }
 .result__num .result__unit{ margin-inline-start:.18em; }
+
+/* Arabic cells: the mono stack has no Arabic, so joins break inside words.
+   Use the Arabic sans for any element that can carry an Arabic unit. */
+html[dir="rtl"] .n,
+html[dir="rtl"] .bar__val,
+html[dir="rtl"] .result__num,
+html[dir="rtl"] .result__ci,
+html[dir="rtl"] .axis span,
+html[dir="rtl"] .specs__v,
+html[dir="rtl"] .mono,
+html[dir="rtl"] .kv .mono,
+html[dir="rtl"] .data td,
+html[dir="rtl"] .data th,
+html[dir="rtl"] .result__sentence {
+  font-family: "IBM Plex Sans Arabic", var(--sans);
+  letter-spacing: 0;
+}
