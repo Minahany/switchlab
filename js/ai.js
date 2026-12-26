@@ -91,7 +91,7 @@ window.AI = (function () {
     if (I18N.lang === "ar") {
       const letters = text.replace(/[^A-Za-z\u0600-\u06FF]/g, "");
       const arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
-      if (!letters.length || arabic / letters.length < 0.5) return { ok: false, why: "reply not in Arabic" };
+      if (arabic < 20 || arabic / Math.max(1, letters.length) < 0.35) return { ok: false, why: "reply not in Arabic" };
     }
     const point = window.SL && window.SL.analysis && window.SL.analysis.ci ? window.SL.analysis.ci.point : null;
     if (point != null && point < 0 && /(increase|higher|slower|زيادة|أعلى|أبطأ)/i.test(text) && !/(negative|سالب|أسرع)/i.test(text)) {
