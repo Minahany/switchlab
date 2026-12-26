@@ -11,6 +11,8 @@ window.AI = (function () {
     "You receive measured summary statistics from one participant, as JSON.",
     "Reply with JSON only, no prose outside it, in this exact shape:",
     '{"interpretation":"<=80 words","condition":"cue200|cue1000|switch75|switch25","rule":"shape|colour|size","reason":"<=25 words","predictedLow":number,"predictedHigh":number}',
+    "The payload gives difference.sign, difference.direction and difference.point. Never state a direction that contradicts them: if the sign is negative, say switch trials were faster and the switch cost is negative; if positive, say slower and positive. Never say increase when the sign is negative.",
+    "The interpretation must contain one sentence explaining the gap between your predicted interval and the measured difference: quote the measured difference and say why your prediction still sits where it does (a single short block is noisy, and the usual range is given in the payload).",
     "The interpretation describes the measured numbers, not the person.",
     "Never mention diagnosis, disorders, intelligence, ability, brain structure, ADHD or impairment.",
     "condition must be exactly one of these four strings: cue200, cue1000, switch75, switch25. rule must be exactly one of: shape, colour, size.",
@@ -54,6 +56,20 @@ window.AI = (function () {
             size: { mean: round1(analysis.byRule.size.mean), n: analysis.byRule.size.n }
           }
         : null,
+      difference: analysis.ci
+        ? {
+            point: Math.round(analysis.ci.point),
+            sign: analysis.ci.point < 0 ? "negative" : analysis.ci.point > 0 ? "positive" : "zero",
+            direction: analysis.ci.point < 0
+              ? "switch trials were FASTER than repeat trials, so the switch cost is negative"
+              : analysis.ci.point > 0
+                ? "switch trials were SLOWER than repeat trials, so the switch cost is positive"
+                : "switch and repeat trials were the same speed",
+            ciLow: Math.round(analysis.ci.lo),
+            ciHigh: Math.round(analysis.ci.hi),
+            usualRangeMs: "20 to 60"
+          }
+        : null,
       switchCost: analysis.ci
         ? { point: Math.round(analysis.ci.point), ciLow: Math.round(analysis.ci.lo), ciHigh: Math.round(analysis.ci.hi), method: "percentile bootstrap, 1000 resamples" }
         : null,
@@ -73,6 +89,10 @@ window.AI = (function () {
     const condition = String(raw.condition || "").trim();
     if (!text) return { ok: false, why: "empty interpretation" };
     if (I18N.lang === "ar" && !/[\u0600-\u06FF]/.test(text)) return { ok: false, why: "reply not in Arabic" };
+    const point = window.SL && window.SL.analysis && window.SL.analysis.ci ? window.SL.analysis.ci.point : null;
+    if (point != null && point < 0 && /(increase|higher|slower|زيادة|أعلى|أبطأ)/i.test(text) && !/(negative|سالب|أسرع)/i.test(text)) {
+      return { ok: false, why: "direction contradicts the measured sign" };
+    }
     if (BANNED.test(text) || BANNED.test(reason)) return { ok: false, why: "diagnosis language" };
     if (!CONDITIONS.includes(condition)) return { ok: false, why: "condition not in menu" };
     const rule = String(raw.rule || "").trim().toLowerCase();
