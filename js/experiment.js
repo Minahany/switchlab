@@ -404,6 +404,7 @@ window.Experiment = (function () {
     const dlg = document.getElementById("exit-dialog");
     if (dlg) dlg.hidden = true;
     document.body.style.overflow = "";
+    try { sessionStorage.removeItem("sl.running"); } catch (e) {}
     resumeTrial();
     abort();
   }
