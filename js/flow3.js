@@ -14,7 +14,7 @@
   }
 
   function clock(d) {
-    return d.toLocaleTimeString(I18N.lang === "ar" ? "ar-EG" : "en-GB", { hour12: false });
+    return d.toLocaleTimeString("en-GB", { hour12: false });
   }
 
   async function ai() {
