@@ -157,15 +157,16 @@ window.Experiment = (function () {
      clock moves, so a paused trial cannot turn into a missed response. */
   function wait(ms) {
     return new Promise((res) => {
-      let left = ms;
+      let end = Date.now() + ms;
       const tick = () => {
-        if (paused) { resumeWaiters.push(tick); return; }
-        const step = Math.min(left, 50);
-        const t0 = performance.now();
-        setTimeout(() => {
-          left -= performance.now() - t0;
-          if (left <= 0) res(); else tick();
-        }, step);
+        if (paused) {
+          const left = end - Date.now();
+          resumeWaiters.push(() => { end = Date.now() + Math.max(0, left); tick(); });
+          return;
+        }
+        const left = end - Date.now();
+        if (left <= 0) { res(); return; }
+        setTimeout(tick, Math.min(left, 50));
       };
       tick();
     });
@@ -258,12 +259,12 @@ window.Experiment = (function () {
       document.addEventListener("keydown", onKey, true);
       el.legend.querySelectorAll(".key").forEach((b) => b.addEventListener("pointerdown", onTap));
       (async () => {
-        let left = deadlineMs;
-        while (left > 0 && !done) {
-          const step = Math.min(left, 60);
-          const t0 = performance.now();
-          await new Promise((r) => setTimeout(r, step));
-          if (!paused) left -= performance.now() - t0;
+        let end = Date.now() + deadlineMs;
+        while (!done) {
+          if (paused) { await new Promise((r) => resumeWaiters.push(() => { end = Date.now() + Math.max(0, end - Date.now()); r(); })); continue; }
+          const left = end - Date.now();
+          if (left <= 0) break;
+          await new Promise((r) => setTimeout(r, Math.min(left, 50)));
         }
         if (!done) finish(null);
       })();
