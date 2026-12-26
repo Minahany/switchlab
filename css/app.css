@@ -334,9 +334,9 @@ html[dir="rtl"] details.jsonbox summary{ text-transform:none; letter-spacing:0; 
 @media (max-width:719px){ .result__num{ font-size:48px; } .hero__title{ font-size:34px; } }
 
 /* Numbers keep their own direction inside RTL text. */
-.n, .num, .result__num, .result__ci bdi, .axis span, .bar__val, .specs__v, .kv .mono, .mono {
-  direction: ltr;
+.n, .num, .result__num, .axis span, .bar__val, .specs__v, .kv .mono, .mono {
   unicode-bidi: isolate;
 }
+bdi[dir="ltr"] { unicode-bidi: isolate; }
 .result__num{ display:inline-block; }
 .result__num .result__unit{ margin-inline-start:.18em; }

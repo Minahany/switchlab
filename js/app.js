@@ -158,6 +158,44 @@
     return h.split("?")[0];
   }
 
+
+  /* Numbers carry their own direction: wrap every numeric token in a bdi so a
+     signed value cannot flip inside Arabic text, and the Arabic unit next to it
+     still shapes and joins normally. */
+  function isolateNumbers(root) {
+    if (I18N.lang !== "ar" || !root) return;
+    const SKIP = /^(SCRIPT|STYLE|BDI|KBD|PRE|CODE|svg)$/;
+    const RE = /([-+±]?\d[\d.,]*\s?(?:%|ms)?)/g;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!n.nodeValue || !/\d/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        for (let p = n.parentNode; p && p !== root; p = p.parentNode) {
+          if (SKIP.test(p.nodeName) || p.getAttribute && p.getAttribute("dir") === "ltr") return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const text = node.nodeValue;
+      if (!RE.test(text)) continue;
+      RE.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      while ((m = RE.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const b = document.createElement("bdi");
+        b.setAttribute("dir", "ltr");
+        b.textContent = m[1].trim();
+        frag.appendChild(b);
+        last = m.index + m[1].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    }
+  }
+
   function render() {
     const path = currentPath();
     const fn = routes[path] || routes["/"];
@@ -167,6 +205,7 @@
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
     setChrome(true);
     fn();
+    isolateNumbers(main);
     document.querySelectorAll(".nav__links a").forEach((a) => {
       const active = a.getAttribute("href") === "#" + path || (path === "/" && a.getAttribute("href") === "#/");
       if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
