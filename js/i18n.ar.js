@@ -78,6 +78,7 @@ window.AR = {
     paramsBaseline: "إشارة 500 مللي · تبديل 50%",
     exit: "خروج",
     exitConfirm: "أتهجر الجلسة وتلغي ما فيها؟",
+    practiceAcc: "أجبت بشكل صحيح على %s%% من محاولات التدريب. الجولات تبدأ الآن؛ لا شيء يُحتسب قبلها.",
     practiceAgain: "أعد التدريب",
     practiceGo: "ابدأ الجولات",
     practiceDoneTitle: "انتهى التدريب",

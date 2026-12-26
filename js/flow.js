@@ -35,21 +35,22 @@ window.Flow = (function () {
     const o = opts || {};
     return new Promise((resolve) => {
       const box = document.getElementById("break");
-      document.getElementById("break-label").textContent = F("run.breakLabel", i, n);
-      document.getElementById("break-title").textContent = T("run.breakTitle");
-      document.getElementById("break-lead").textContent = T("run.breakLead");
+      document.getElementById("break-label").textContent = o.label || F("run.breakLabel", i, n);
+      document.getElementById("break-title").textContent = o.title || T("run.breakTitle");
+      document.getElementById("break-lead").textContent = o.lead || T("run.breakLead");
       const count = document.getElementById("break-count");
+      count.hidden = !!o.plain;
       const go = document.getElementById("break-go");
       const skip = document.getElementById("break-skip");
       go.textContent = o.goLabel || T("run.breakGo");
       skip.textContent = o.skipLabel || T("run.breakSkip");
       skip.hidden = false;
       let left = seconds;
-      count.textContent = F("run.breakCount", left);
+      count.textContent = o.plain ? "" : F("run.breakCount", left);
       box.hidden = false;
       const timer = setInterval(() => {
         left -= 1;
-        count.textContent = F("run.breakCount", Math.max(0, left));
+        if (!o.plain) count.textContent = F("run.breakCount", Math.max(0, left));
         if (left <= 0) done();
       }, 1000);
       let choice = "go";
@@ -85,7 +86,10 @@ window.Flow = (function () {
       const acc = Math.round((trials.filter((t) => t.correct).length / trials.length) * 100);
       S.practiceAccuracy = acc;
       const pick = await breakScreen(0, 0, 999999, {
-        goLabel: T("run.practiceGo"), skipLabel: T("run.practiceAgain")
+        goLabel: T("run.practiceGo"), skipLabel: T("run.practiceAgain"),
+        plain: true, label: T("run.practiceDoneTitle"),
+        title: T("run.practiceDoneTitle"),
+        lead: F("run.practiceAcc", acc)
       });
       if (pick === "skip") { S.busy = false; return run(); }
       S.stage = "baseline";

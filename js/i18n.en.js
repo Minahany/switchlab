@@ -78,6 +78,7 @@ window.EN = {
     paramsBaseline: "cue 500 ms · switch 50%",
     exit: "Exit",
     exitConfirm: "Exit and discard this session?",
+    practiceAcc: "You answered %s% correctly in the practice trials. The blocks start now; nothing is scored until then.",
     practiceAgain: "Try the practice again",
     practiceGo: "Start the blocks",
     practiceDoneTitle: "Practice complete",
