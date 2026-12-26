@@ -72,6 +72,7 @@ window.AI = (function () {
     const reason = String(raw.reason || "").trim();
     const condition = String(raw.condition || "").trim();
     if (!text) return { ok: false, why: "empty interpretation" };
+    if (I18N.lang === "ar" && !/[\u0600-\u06FF]/.test(text)) return { ok: false, why: "reply not in Arabic" };
     if (BANNED.test(text) || BANNED.test(reason)) return { ok: false, why: "diagnosis language" };
     if (!CONDITIONS.includes(condition)) return { ok: false, why: "condition not in menu" };
     const rule = String(raw.rule || "").trim().toLowerCase();
@@ -132,6 +133,12 @@ window.AI = (function () {
     };
   }
 
+  const AR_NOTE = " Write interpretation and reason in Modern Standard Arabic (فصحى) only. Keep the JSON keys, the condition and the rule values in Latin script exactly as specified.";
+
+  function systemFor() {
+    return SYSTEM_PROMPT + (I18N.lang === "ar" ? AR_NOTE : "");
+  }
+
   async function ask(payload) {
     const started = performance.now();
     const controller = new AbortController();
@@ -140,7 +147,7 @@ window.AI = (function () {
       const res = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ promptVersion: 1, system: SYSTEM_PROMPT, payload }),
+        body: JSON.stringify({ promptVersion: 1, lang: I18N.lang, system: systemFor(), payload }),
         signal: controller.signal
       });
       const latency = Math.round(performance.now() - started);
@@ -155,7 +162,7 @@ window.AI = (function () {
       const res2 = await fetch(WORKER_URL, { signal: c2.signal,
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ promptVersion: 1, system: SYSTEM_PROMPT + " Your previous reply broke a rule (" + first.why + "). Reply with JSON only and no diagnosis or ability language.", payload })
+        body: JSON.stringify({ promptVersion: 1, lang: I18N.lang, system: systemFor() + " Your previous reply broke a rule (" + first.why + "). Reply with JSON only and no diagnosis or ability language.", payload })
       });
       clearTimeout(t2);
       if (!res2.ok) throw new Error("HTTP " + res2.status);

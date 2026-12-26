@@ -100,7 +100,7 @@ window.EN = {
     titleFaster: "Switching was not slower.",
     titleNull: "No clear switch cost.",
     estimate: "Estimated switch cost",
-    ciLabel: "95% CI",
+    ciLabel: "95% CI", ciTo: "to",
     ciLine: (lo, hi, includesZero) => includesZero
       ? `Your switching cost is between ${lo} and ${hi} ms. The interval includes zero, so this session cannot separate switching from noise.`
       : `Your switching cost is between ${lo} and ${hi} ms. The interval does not include zero.`,

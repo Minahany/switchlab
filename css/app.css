@@ -70,8 +70,9 @@ html[dir="rtl"] .label{ text-transform:none; letter-spacing:0; font-family:"IBM 
 .pill__btn[aria-pressed="true"]{ background:var(--ink); color:var(--paper); }
 .pill__sep{ width:1px; height:12px; background:var(--rule); }
 .theme{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--rule); background:var(--surface); border-radius:999px; padding:5px 10px; font-size:12px; color:var(--ink-2); cursor:pointer; }
-.theme__dot{ width:10px; height:10px; border-radius:2px; background:var(--ink); }
-html[data-theme="dark"] .theme__dot{ background:var(--paper); border:1px solid var(--rule-strong); }
+.theme__ico{ display:inline-block; vertical-align:-2px; }
+html[data-theme="light"] .theme__ico--sun, html:not([data-theme]) .theme__ico--sun{ display:none; }
+html[data-theme="dark"] .theme__ico--moon{ display:none; }
 @media (max-width:899px){
   .nav{ grid-template-columns:auto auto; grid-template-areas:"brand tools" "links links"; row-gap:10px; }
   .brand{ grid-area:brand; } .nav__tools{ grid-area:tools; justify-self:end; }
@@ -260,7 +261,7 @@ html[dir="rtl"] table.data th{ text-transform:none; letter-spacing:0; }
 .bar__whisk{ position:absolute; top:-4px; height:18px; border-inline-start:1px solid var(--ink-2); }
 .bar__whisk::after{ content:""; position:absolute; inset-block-start:8px; inset-inline-start:-4px; width:9px; height:1px; background:var(--ink-2); }
 .bar__band{ position:absolute; inset-block:-4px; background:var(--accent-soft); border-inline:1px solid var(--accent); }
-.axis{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--ink-2); margin-block-start:6px; }
+.axis{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2); margin-block-start:8px; padding-block-start:5px; border-block-start:1px solid var(--rule); opacity:.75; }
 
 /* ---------- AI card ---------- */
 .card{ border:1px solid var(--rule); border-radius:var(--radius); background:var(--surface); }
@@ -371,3 +372,7 @@ html[dir="rtl"] .result__ci .lbl{ order:1; }
 
 html[dir="rtl"] .result__num{ direction:rtl; unicode-bidi:isolate; display:inline-block; text-align:right; }
 html[dir="rtl"] .result__num bdi{ font-family:"IBM Plex Sans Arabic", var(--sans) !important; }
+
+html[dir="rtl"] .result__ci{ display:block; }
+html[dir="rtl"] .result__ci bdi{ font-family:"IBM Plex Sans Arabic", var(--sans); }
+html[dir="rtl"] .result__ci .unit{ font-family:"IBM Plex Sans Arabic", var(--sans); }
