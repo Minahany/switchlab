@@ -220,7 +220,7 @@ window.Views = (function () {
           <div class="timeline__row">
             <span>${esc(n)}</span>
             <span class="timeline__bar" style="width:${w}%"></span>
-            <span>${esc(ms)} ms</span>
+            <span><bdi dir="ltr">${esc(ms)}</bdi> ${esc(T("common.ms"))}</span>
           </div>`).join("")}
       </div>`;
   }
