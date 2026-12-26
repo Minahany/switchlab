@@ -193,7 +193,7 @@ window.Views = (function () {
             <div><span class="num mono label">04</span><h2 class="h3 mt8">${esc(T("home.mechanismTitle"))}</h2></div>
             <div>
               <p class="prose">${esc(T("home.mechanism"))}</p>
-              <p class="small muted mt16">${esc(T("why.sourcesLabel"))} <a href="#/method">${esc(T("why.sourcesLink"))}</a></p>
+              <p class="small muted mt16">${esc(T("home.sourcesLabel"))} <a href="#/method">${esc(T("home.sourcesLink"))}</a></p>
             </div>
           </div>
         </section>
