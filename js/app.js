@@ -44,6 +44,18 @@
   function toast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
+    /* The toast sits at the bottom of the screen, where the apparatus puts its
+       two key buttons. If it would land on them, lift it above that row so a
+       tap on F or J is never covered. Desktop is left where it is. */
+    el.style.insetBlockEnd = "";
+    const bar = document.querySelector(".field__legend") || document.querySelector(".key");
+    if (bar) {
+      const r = bar.getBoundingClientRect();
+      const t = el.getBoundingClientRect();
+      if (t.bottom > r.top && t.top < r.bottom) {
+        el.style.insetBlockEnd = Math.round(window.innerHeight - r.top + 12) + "px";
+      }
+    }
     el.setAttribute("data-show", "1");
     clearTimeout(toast._t);
     toast._t = setTimeout(() => el.setAttribute("data-show", "0"), 2600);
