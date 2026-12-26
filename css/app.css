@@ -368,3 +368,6 @@ html[dir="rtl"] .result__num{ direction:ltr; unicode-bidi:isolate; display:inlin
 html[dir="rtl"] .result__ci{ display:flex; flex-wrap:wrap; gap:.4em; align-items:baseline; }
 html[dir="rtl"] .result__ci .val{ order:2; direction:ltr; unicode-bidi:isolate; }
 html[dir="rtl"] .result__ci .lbl{ order:1; }
+
+html[dir="rtl"] .result__num{ direction:rtl; unicode-bidi:isolate; display:inline-block; text-align:right; }
+html[dir="rtl"] .result__num bdi{ font-family:"IBM Plex Sans Arabic", var(--sans) !important; }

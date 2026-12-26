@@ -56,7 +56,7 @@
 
           ${a.ci ? `
           <div class="result__head">
-            <div class="result__num" dir="ltr">${signed(cost)}<span class="result__unit">${esc(T("common.ms"))}</span></div>
+            <div class="result__num"><bdi dir="ltr">${signed(cost)}</bdi><span class="result__unit">${esc(T("common.ms"))}</span></div>
             <div class="result__ci"><span class="lbl">${esc(T("result.ciLabel"))}</span> <span class="val" dir="ltr">${lo} – ${hi} ${esc(T("common.ms"))}</span></div>
           </div>
           <div style="max-width:560px">${Views.cibar({ point: cost, lo, hi, min: axisMin, max: axisMax })}</div>
