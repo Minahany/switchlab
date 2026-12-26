@@ -377,3 +377,8 @@ html[dir="rtl"] .result__num bdi{ font-family:"IBM Plex Sans Arabic", var(--sans
 html[dir="rtl"] .result__ci{ display:block; }
 html[dir="rtl"] .result__ci bdi{ font-family:"IBM Plex Sans Arabic", var(--sans); }
 html[dir="rtl"] .result__ci .unit{ font-family:"IBM Plex Sans Arabic", var(--sans); }
+
+.bar__track--zero::after{ content:""; position:absolute; inset-block:-2px; inset-inline-start:50%; width:1px; background:var(--ink-2); opacity:.45; }
+
+.dialog{ position:fixed; inset:0; z-index:60; display:grid; place-items:center; background:rgba(10,14,20,.55); padding:24px; }
+.dialog__box{ background:var(--paper); color:var(--ink); border:1px solid var(--rule); border-radius:6px; padding:24px; max-width:420px; width:100%; }

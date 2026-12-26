@@ -36,8 +36,8 @@ window.Views = (function () {
           </div>
         </div>
         <div class="app__legend">
-          <span><kbd>F</kbd>${esc(I18N.lang === "ar" ? "دائرة" : "circle")}</span>
-          <span><kbd>J</kbd>${esc(I18N.lang === "ar" ? "مربع" : "square")}</span>
+          <span><kbd>F</kbd><i id="app-leg-f">${esc(I18N.lang === "ar" ? "دائرة" : "circle")}</i></span>
+          <span><kbd>J</kbd><i id="app-leg-j">${esc(I18N.lang === "ar" ? "مربع" : "square")}</i></span>
         </div>
       </div>
       <div class="figcap">${esc(T("home.figCaption"))}</div>`;
@@ -250,8 +250,10 @@ window.Views = (function () {
                     <tbody>
                       <tr><td>${esc(T("start.shapeTitle"))}</td><td>${esc(T("start.pairShapeCircle"))}</td><td>${esc(T("start.pairShapeSquare"))}</td></tr>
                       <tr><td>${esc(T("start.colourTitle"))}</td><td>${esc(T("start.pairColourBlue"))}</td><td>${esc(T("start.pairColourOrange"))}</td></tr>
+                      <tr><td>${esc(T("start.sizeTitle"))}</td><td>${esc(T("start.pairSizeSmall"))}</td><td>${esc(T("start.pairSizeLarge"))}</td></tr>
                     </tbody>
                   </table>
+                  <p class="small muted mt8">${esc(T("method.tableNote"))}</p>
                   <p class="small muted mt16">${esc(T("method.digitsNote"))}</p>` : ""}
                 ${i === 1 ? timeline() : ""}
                 ${i === 5 ? `

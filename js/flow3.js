@@ -178,6 +178,12 @@
     const verdictText = v === "in" ? T("ai.verdictIn") : v === "same" ? T("ai.verdictSame") : T("ai.verdictWrong");
     const chipClass = v === "in" ? "chip chip--ok" : v === "same" ? "chip" : "chip chip--warn";
 
+    S.check = {
+      point: actual ? actual.point : null, lo: actual ? actual.lo : null, hi: actual ? actual.hi : null,
+      verdict: v, aiPoint, persistence: base, prior: PRIOR,
+      errAI: err(aiPoint), errPersistence: err(base), errPrior: err(PRIOR),
+      at: new Date().toISOString()
+    };
     if (!S.tallyAdded && actual) {
       S.tallyAdded = true;
       S.tally = AI.addTally(aiPoint - actual.point, base - actual.point);

@@ -158,6 +158,28 @@ window.Experiment = (function () {
     el.stim.hidden = false;
   }
 
+  const WORD = {
+    circle: ["دائرة", "circle"], square: ["مربع", "square"],
+    blue: ["أزرق", "blue"], orange: ["برتقالي", "orange"],
+    small: ["صغير", "small"], large: ["كبير", "large"]
+  };
+
+  /* The legend always shows the two words in force for the rule on this trial,
+     in the session's own randomised mapping. */
+  function paintLegend(mapping, cue) {
+    if (!mapping || !el.legend) return;
+    const L = I18N.lang === "ar" ? 0 : 1;
+    const dim = cue === "size" ? "size" : cue === "colour" ? "colour" : "shape";
+    const pairs = dim === "shape" ? ["circle", "square"] : dim === "colour" ? ["blue", "orange"] : ["small", "large"];
+    const map = mapping[dim];
+    const f = document.getElementById("legend-f");
+    const j = document.getElementById("legend-j");
+    const fw = pairs.find((p) => map[p] === "F");
+    const jw = pairs.find((p) => map[p] === "J");
+    if (f && fw) f.textContent = WORD[fw][L];
+    if (j && jw) j.textContent = WORD[jw][L];
+  }
+
   function clearStage() {
     el.fix.hidden = true;
     el.cue.hidden = true;
@@ -226,6 +248,7 @@ window.Experiment = (function () {
     el.fix.hidden = true;
     el.cue.textContent = opts.cueLabel[trial.cue];
     el.cue.hidden = false;
+    paintLegend(opts.mapping || (window.SL && window.SL.mapping), trial.cue);
     trial.cueOnset = performance.now();
     await wait(opts.cueMs || TIMING.cue);
     if (aborted) return trial;
@@ -281,13 +304,48 @@ window.Experiment = (function () {
     return { trials, aborted };
   }
 
+  /* In-page confirm, used by the Exit control and by Escape. */
+  function askExit() {
+    const box = document.getElementById("exit-dialog");
+    if (!box) { abort(); return; }
+    document.getElementById("exit-dialog-title").textContent = I18N.t("run.exitTitle");
+    document.getElementById("exit-dialog-body").textContent = I18N.t("run.exitConfirm");
+    const yes = document.getElementById("exit-yes");
+    const no = document.getElementById("exit-no");
+    yes.textContent = I18N.t("run.exitYes");
+    no.textContent = I18N.t("run.exitNo");
+    box.hidden = false;
+    const close = (go) => {
+      box.hidden = true;
+      yes.removeEventListener("click", onYes);
+      no.removeEventListener("click", onNo);
+      document.removeEventListener("keydown", onKey, true);
+      if (go) abort();
+    };
+    const onYes = () => close(true);
+    const onNo = () => close(false);
+    const onKey = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); close(false); }
+      if (e.key === "Enter") { e.preventDefault(); close(true); }
+    };
+    yes.addEventListener("click", onYes);
+    no.addEventListener("click", onNo);
+    document.addEventListener("keydown", onKey, true);
+  }
+
   function wireExit() {
     const btn = document.getElementById("exit-run");
     if (!btn || btn.dataset.wired) return;
     btn.dataset.wired = "1";
-    btn.addEventListener("click", () => {
-      if (window.confirm(I18N.t("run.exitConfirm"))) abort();
-    });
+    btn.addEventListener("click", askExit);
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (document.getElementById("field").hidden) return;
+      if (!document.getElementById("exit-dialog").hidden) return;
+      e.preventDefault();
+      e.stopPropagation();
+      askExit();
+    }, true);
   }
 
   function abort() {
@@ -298,7 +356,11 @@ window.Experiment = (function () {
   /* ---- exclusion pipeline ---- */
   const FAST = 150, SLOW = 2000;
   function analyse(trials) {
-    const counts = { presented: trials.length, correct: 0, wrong: 0, miss: 0, fast: 0, slow: 0, first: 0, afterError: 0 };
+    const counts = {
+      presented: trials.length, correct: 0, wrong: 0, miss: 0,
+      dropWrong: 0, dropMiss: 0, dropFast: 0, dropSlow: 0, dropFirst: 0, dropAfterError: 0
+    };
+    const DROP_KEY = { wrong: "dropWrong", miss: "dropMiss", fast: "dropFast", slow: "dropSlow", first: "dropFirst", afterError: "dropAfterError" };
     const usable = [];
     let prevError = false;
     for (const t of trials) {
@@ -312,7 +374,7 @@ window.Experiment = (function () {
       if (t.response != null && t.correct) counts.correct++;
       if (t.response != null && !t.correct) counts.wrong++;
       if (t.response == null) counts.miss++;
-      if (t.drop) counts[t.drop] = (counts[t.drop] || 0) + 1;
+      if (t.drop) counts[DROP_KEY[t.drop]] += 1;
       else usable.push(t);
       prevError = !t.correct;
     }
@@ -354,5 +416,5 @@ window.Experiment = (function () {
     return trials.filter((t) => t.correct).length / trials.length;
   }
 
-  return { TIMING, wireExit, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
+  return { TIMING, wireExit, paintLegend, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
 })();

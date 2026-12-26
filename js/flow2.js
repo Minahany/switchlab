@@ -93,14 +93,14 @@
                   <div class="bar">
                     <span class="bar__name">${esc(T("common.block"))} ${b.i + 1}</span>
                     <span class="bar__val">${b.ci ? signed(b.ci.point) + " " + esc(T("common.ms")) : "—"}</span>
-                    <span class="bar__track">
-                      ${b.ci ? `<span class="bar__fill bar__fill--accent" style="width:${Math.max(1, (Math.abs(b.ci.point) / maxCost) * 100)}%"></span>
-                      <span class="bar__whisk" style="inset-inline-start:${Math.max(0, (b.ci.lo / maxCost) * 100)}%"></span>
-                      <span class="bar__whisk" style="inset-inline-start:${Math.min(100, (b.ci.hi / maxCost) * 100)}%"></span>` : ""}
+                    <span class="bar__track bar__track--zero">
+                      ${b.ci ? `<span class="bar__fill bar__fill--accent" style="inset-inline-start:${b.ci.point >= 0 ? 50 : 50 - Math.min(50, (Math.abs(b.ci.point) / (2 * maxCost)) * 100)}%;width:${Math.max(0.6, (Math.abs(b.ci.point) / (2 * maxCost)) * 100)}%"></span>
+                      <span class="bar__whisk" style="inset-inline-start:${Math.max(0, Math.min(100, 50 + (b.ci.lo / (2 * maxCost)) * 100))}%"></span>
+                      <span class="bar__whisk" style="inset-inline-start:${Math.max(0, Math.min(100, 50 + (b.ci.hi / (2 * maxCost)) * 100))}%"></span>` : ""}
                     </span>
                   </div>`).join("")}
               </div>
-              <div class="axis"><span>0</span><span>${maxCost} ${esc(T("common.ms"))}</span></div>
+              <div class="axis"><span>-${maxCost} ${esc(T("common.ms"))}</span><span>0</span><span>+${maxCost} ${esc(T("common.ms"))}</span></div>
               <p class="small muted mt16">${esc(T("result.blockNote"))}</p>
               <div class="label mt32">${esc(T("result.spread"))}</div>
               <div class="mt16" style="display:grid;gap:10px">
@@ -159,12 +159,12 @@
   }
 
   function csvOf(trials) {
-    const head = ["block", "trial", "condition", "cue", "shape", "colour", "congruent", "correct_key", "response", "correct", "rt_ms", "stim_onset_ms", "dropped"];
+    const head = ["block", "trial", "condition", "cue", "shape", "colour", "size", "congruent", "correct_key", "response", "correct", "rt_ms", "stim_onset_ms", "dropped"];
     const lines = [head.join(",")];
     for (const t of trials) {
       const blockName = t.blockIndex === 99 ? "prediction" : t.blockIndex < 0 ? "practice" : String(t.blockIndex + 1);
       lines.push([
-        blockName, t.index, t.condition, t.cue, t.shape, t.colour, t.congruent,
+        blockName, t.index, t.condition, t.cue, t.shape, t.colour, t.size, t.congruent,
         t.correctKey, t.response ?? "", t.correct === null ? "" : t.correct,
         t.rt == null ? "" : Math.round(t.rt * 10) / 10,
         t.onset == null ? "" : Math.round(t.onset), t.drop ?? ""
@@ -201,7 +201,7 @@
       prediction: S.check || null,
       trials: allTrials().map((t) => ({
         block: t.blockIndex, trial: t.index, condition: t.condition, cue: t.cue,
-        shape: t.shape, colour: t.colour, congruent: t.congruent, correctKey: t.correctKey,
+        shape: t.shape, colour: t.colour, size: t.size, congruent: t.congruent, correctKey: t.correctKey,
         response: t.response, correct: t.correct, rt: t.rt, onset: t.onset, dropped: t.drop
       }))
     };

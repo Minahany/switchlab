@@ -78,7 +78,7 @@ window.Flow = (function () {
     if (S.stage === "practice") {
       const trials = Experiment.buildBlock({ n: PRACTICE_N, switchRate: 0.5, mapping: S.mapping, blockIndex: -1 });
       const res = await Experiment.runBlock(trials, {
-        label: T("run.practice"), cueLabel: cueLabel(), practice: true,
+        label: T("run.practice"), cueLabel: cueLabel(), mapping: S.mapping, practice: true,
         feedbackCorrect: T("run.correct"), feedbackWrong: T("run.wrong"), feedbackSlow: T("run.tooSlow")
       });
       if (res.aborted) return quitRun();
@@ -102,7 +102,7 @@ window.Flow = (function () {
       while (S.blockIndex < BASELINE_BLOCKS) {
         const trials = Experiment.buildBlock({ n: BLOCK_N, switchRate: 0.5, mapping: S.mapping, blockIndex: S.blockIndex });
         const res = await Experiment.runBlock(trials, {
-          label: F("run.blockN", S.blockIndex + 1, BASELINE_BLOCKS), cueLabel: cueLabel(),
+          label: F("run.blockN", S.blockIndex + 1, BASELINE_BLOCKS), cueLabel: cueLabel(), mapping: S.mapping,
           paramsLabel: T("run.paramsBaseline")
         });
         if (res.aborted) return quitRun();
@@ -124,7 +124,7 @@ window.Flow = (function () {
       const p = paramsFor(S.plan.condition);
       const trials = Experiment.buildBlock({ n: BLOCK_N, switchRate: p.switchRate, mapping: S.mapping, blockIndex: 99, startRule: S.plan && S.plan.rule });
       const res = await Experiment.runBlock(trials, {
-        label: T("ai.running"), cueLabel: cueLabel(), paramsLabel: p.label, cueMs: p.cueMs
+        label: T("ai.running"), cueLabel: cueLabel(), mapping: S.mapping, paramsLabel: p.label, cueMs: p.cueMs
       });
       if (res.aborted) return quitRun();
       S.prediction = { trials, params: p };

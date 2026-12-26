@@ -39,7 +39,26 @@
   </div>
 </header>
 
-<main id="main" tabindex="-1"></main>
+<main id="main" tabindex="-1">
+  <!-- Static content for readers that do not run scripts (link previews, crawlers, text browsers). -->
+  <div class="wrap section" id="static-intro">
+    <h1>SWITCHLAB measures what it costs you to change rules.</h1>
+    <p>Switching between three tasks (shape, colour, size) costs about a tenth of a second, roughly 30 to 140 ms. You do three short blocks in the browser: a cue on every trial tells you which rule is in force, and you answer with two keys. You get your switch cost with a 95% confidence interval, the trial accounting behind it, and a CSV of every trial.</p>
+    <p>Then an AI reads the measured numbers, commits to a prediction with an interval before the next block runs, and is scored against what actually happened. It is a behavioural experiment, not a diagnosis, and there are no population norms.</p>
+    <noscript><p>This experiment needs JavaScript: the trials, the timing and the statistics all run in your browser.</p></noscript>
+  </div>
+</main>
+
+<div class="dialog" id="exit-dialog" hidden>
+  <div class="dialog__box" role="dialog" aria-modal="true" aria-labelledby="exit-dialog-title">
+    <h2 class="h3" id="exit-dialog-title"></h2>
+    <p class="small muted mt8" id="exit-dialog-body"></p>
+    <div class="btn-row mt24">
+      <button type="button" class="btn btn--primary" id="exit-yes"></button>
+      <button type="button" class="btn btn--ghost" id="exit-no"></button>
+    </div>
+  </div>
+</div>
 
 <footer class="foot" id="foot">
   <div class="foot__inner">

@@ -7,7 +7,7 @@ window.AI = (function () {
   const RULE_MENU = ["shape", "colour", "size"];
 
   const SYSTEM_PROMPT = [
-    "You are the planning component of a task-switching experiment.",
+    "You are the planning component of a three-task switching experiment: shape, colour and size share two response keys.",
     "You receive measured summary statistics from one participant, as JSON.",
     "Reply with JSON only, no prose outside it, in this exact shape:",
     '{"interpretation":"<=80 words","condition":"cue200|cue1000|switch75|switch25","rule":"shape|colour|size","reason":"<=25 words","predictedLow":number,"predictedHigh":number}',
