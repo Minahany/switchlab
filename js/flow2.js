@@ -82,7 +82,7 @@
                 <tbody>
                   <tr><td>${esc(T("result.accSwitch"))}</td><td class="n">${accPct(a.accuracySwitch)}</td></tr>
                   <tr><td>${esc(T("result.accRepeat"))}</td><td class="n">${accPct(a.accuracyRepeat)}</td></tr>
-                  <tr class="sum"><td>${esc(T("result.accCost"))}</td><td class="n">${a.accuracyCost == null ? "—" : (Math.abs(a.accuracyCost) < 0.005 ? "0" : Math.round(a.accuracyCost * 100)) + " pp"}</td></tr>
+                  <tr class="sum"><td>${esc(T("result.accCost"))}</td><td class="n">${a.accuracyCost == null ? "—" : `<bdi dir="ltr">${(Math.abs(a.accuracyCost) < 0.005 ? "0" : Math.round(a.accuracyCost * 100)) + " pp"}</bdi>`}</td></tr>
                 </tbody>
               </table>
             </div>
@@ -104,9 +104,9 @@
               <p class="small muted mt16">${esc(T("result.blockNote"))}</p>
               <div class="label mt32">${esc(T("result.spread"))}</div>
               <div class="mt16" style="display:grid;gap:10px">
-                <div class="bar"><span class="bar__name">${esc(T("result.accSwitch"))}</span><span class="bar__val">n=${usedSwitch}</span>
+                <div class="bar"><span class="bar__name">${esc(T("result.accSwitch"))}</span><span class="bar__val"><bdi dir="ltr">n=${usedSwitch}</bdi></span>
                   <span class="bar__track" style="height:8px;background:transparent;border-block-start:1px solid var(--rule)">${dots(a.switchRT, rtMin, rtMax)}</span></div>
-                <div class="bar"><span class="bar__name">${esc(T("result.accRepeat"))}</span><span class="bar__val">n=${usedRepeat}</span>
+                <div class="bar"><span class="bar__name">${esc(T("result.accRepeat"))}</span><span class="bar__val"><bdi dir="ltr">n=${usedRepeat}</bdi></span>
                   <span class="bar__track" style="height:8px;background:transparent;border-block-start:1px solid var(--rule)">${dots(a.repeatRT, rtMin, rtMax)}</span></div>
               </div>
             </div>
@@ -232,7 +232,7 @@
     if (S.check) {
       g.fillStyle = "#F2F3F5";
       g.font = "400 26px 'IBM Plex Sans', sans-serif";
-      g.fillText(`AI predicted ${S.plan.predictedLow}–${S.plan.predictedHigh} ms · actual ${Math.round(S.check.actual.point)} ms`, 64, 410);
+      g.fillText(`AI predicted ${S.plan.predictedLow}–${S.plan.predictedHigh} ms · actual ${S.check.point == null ? '—' : Math.round(S.check.point)} ms`, 64, 410);
     }
     g.fillStyle = "#8A919B";
     g.font = "400 18px 'IBM Plex Mono', monospace";

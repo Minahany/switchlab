@@ -17,7 +17,7 @@ window.Views = (function () {
           <span class="cibar__bar" style="inset-inline-start:${left}%;width:${Math.max(0.6, right - left)}%"></span>
           <span class="cibar__dot" style="inset-inline-start:${pct(point)}%"></span>
         </div>
-        ${labels ? `<div class="cibar__ticks"><span>${min} ms</span><span>${max} ms</span></div>` : ""}
+        ${labels ? `<div class="cibar__ticks"><span><bdi dir="ltr">${min}</bdi> ${I18N.t("common.ms")}</span><span><bdi dir="ltr">${max}</bdi> ${I18N.t("common.ms")}</span></div>` : ""}
       </div>`;
   }
 
@@ -35,10 +35,7 @@ window.Views = (function () {
             </div>
           </div>
         </div>
-        <div class="app__legend">
-          <span><kbd>F</kbd><i id="app-leg-f">${esc(I18N.lang === "ar" ? "دائرة" : "circle")}</i></span>
-          <span><kbd>J</kbd><i id="app-leg-j">${esc(I18N.lang === "ar" ? "مربع" : "square")}</i></span>
-        </div>
+        <div class="app__legend"><div class="field__rules" id="app-rules"></div></div>
       </div>
       <div class="figcap">${esc(T("home.figCaption"))}</div>`;
   }

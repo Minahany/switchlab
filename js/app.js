@@ -62,16 +62,7 @@
     const stim = document.getElementById("ha-stim");
     if (!run) return;
     const mapping = Experiment.makeMapping();
-    const lf = document.getElementById("app-leg-f");
-    const lj = document.getElementById("app-leg-j");
-    if (lf && lj) {
-      const AR = I18N.lang === "ar";
-      const word = (k) => (k === "circle" ? (AR ? "دائرة" : "circle") : k === "square" ? (AR ? "مربع" : "square")
-        : k === "blue" ? (AR ? "أزرق" : "blue") : k === "orange" ? (AR ? "برتقالي" : "orange")
-        : k === "small" ? (AR ? "صغير" : "small") : (AR ? "كبير" : "large"));
-      lf.textContent = word(Object.keys(mapping.shape).find((k) => mapping.shape[k] === "F"));
-      lj.textContent = word(Object.keys(mapping.shape).find((k) => mapping.shape[k] === "J"));
-    }
+    Experiment.paintRules(mapping, "app-rules");
     let busy = false;
 
     function trial() {

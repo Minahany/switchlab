@@ -148,8 +148,27 @@ window.Experiment = (function () {
     }
   }
 
+  let paused = false;
+  const resumeWaiters = [];
+  function pauseTrial() { paused = true; }
+  function resumeTrial() { paused = false; resumeWaiters.splice(0).forEach((f) => f()); }
+
+  /* Waits that respect the pause: while the exit dialog is open nothing on the
+     clock moves, so a paused trial cannot turn into a missed response. */
   function wait(ms) {
-    return new Promise((res) => setTimeout(res, ms));
+    return new Promise((res) => {
+      let left = ms;
+      const tick = () => {
+        if (paused) { resumeWaiters.push(tick); return; }
+        const step = Math.min(left, 50);
+        const t0 = performance.now();
+        setTimeout(() => {
+          left -= performance.now() - t0;
+          if (left <= 0) res(); else tick();
+        }, step);
+      };
+      tick();
+    });
   }
 
   function paintStim(trial) {
@@ -164,8 +183,25 @@ window.Experiment = (function () {
     small: ["صغير", "small"], large: ["كبير", "large"]
   };
 
-  /* The legend always shows the two words in force for the rule on this trial,
-     in the session's own randomised mapping. */
+  /* The legend is fixed for the session and lists all three rules, so it never
+     gives away which rule the current cue is asking for. */
+  function paintRules(mapping, elId) {
+    const host = document.getElementById(elId || "field-rules");
+    if (!host || !mapping) return;
+    const L = I18N.lang === "ar" ? 0 : 1;
+    const row = (dim, a, b) => {
+      const fa = WORD[a][L], jb = WORD[b][L];
+      const fw = mapping[dim][a] === "F" ? fa : jb;
+      const jw = mapping[dim][a] === "F" ? jb : fa;
+      return `<span class="rule-pair"><b>F</b> ${fw} <i>/</i> <b>J</b> ${jw}</span>`;
+    };
+    host.innerHTML = [
+      row("shape", "circle", "square"),
+      row("colour", "blue", "orange"),
+      row("size", "small", "large")
+    ].join("");
+  }
+
   function paintLegend(mapping, cue) {
     if (!mapping || !el.legend) return;
     const L = I18N.lang === "ar" ? 0 : 1;
@@ -206,15 +242,11 @@ window.Experiment = (function () {
         resolve(val);
       };
       const onKey = (e) => {
-        if (e.repeat) return;
+        if (e.repeat || paused) return;
         const k = e.key ? e.key.toUpperCase() : "";
         if (k === "F" || k === "J") {
           e.preventDefault();
           finish({ key: k, at: performance.now() });
-        } else if (k === "ESCAPE") {
-          e.preventDefault();
-          aborted = true;
-          finish(null);
         }
       };
       const onTap = (e) => {
@@ -225,7 +257,16 @@ window.Experiment = (function () {
       responseHandler = finish;
       document.addEventListener("keydown", onKey, true);
       el.legend.querySelectorAll(".key").forEach((b) => b.addEventListener("pointerdown", onTap));
-      setTimeout(() => finish(null), deadlineMs);
+      (async () => {
+        let left = deadlineMs;
+        while (left > 0 && !done) {
+          const step = Math.min(left, 60);
+          const t0 = performance.now();
+          await new Promise((r) => setTimeout(r, step));
+          if (!paused) left -= performance.now() - t0;
+        }
+        if (!done) finish(null);
+      })();
     });
   }
 
@@ -252,8 +293,9 @@ window.Experiment = (function () {
     trial.cueOnset = performance.now();
     await wait(opts.cueMs || TIMING.cue);
     if (aborted) return trial;
-    /* stimulus: the cue stays visible for the whole trial, so the rule is
-       read from the screen and never rehearsed from memory. */
+    /* the cue has done its work after the preparation window; the stimulus is
+       then classified from the rule the participant has just read. */
+    el.cue.hidden = true;
     await new Promise((res) => requestAnimationFrame(() => {
       paintStim(trial);
       trial.onset = performance.now();
@@ -285,6 +327,7 @@ window.Experiment = (function () {
     const total = trials.length;
     el.field.hidden = false;
     document.body.style.overflow = "hidden";
+    paintRules(opts.mapping || (window.SL && window.SL.mapping));
     wireExit();
     const xb = document.getElementById("exit-run");
     if (xb) { xb.textContent = I18N.t("run.exit"); xb.hidden = false; }
@@ -317,6 +360,7 @@ window.Experiment = (function () {
     box.hidden = false;
     const close = (go) => {
       box.hidden = true;
+      resumeTrial();
       yes.removeEventListener("click", onYes);
       no.removeEventListener("click", onNo);
       document.removeEventListener("keydown", onKey, true);
@@ -331,6 +375,7 @@ window.Experiment = (function () {
     yes.addEventListener("click", onYes);
     no.addEventListener("click", onNo);
     document.addEventListener("keydown", onKey, true);
+    pauseTrial();
   }
 
   function wireExit() {
@@ -416,5 +461,5 @@ window.Experiment = (function () {
     return trials.filter((t) => t.correct).length / trials.length;
   }
 
-  return { TIMING, wireExit, paintLegend, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
+  return { TIMING, wireExit, paintLegend, paintRules, pauseTrial, resumeTrial, makeMapping, keyFor, congruent, buildBlock, runBlock, abort, analyse, SHAPES, COLOURS, SIZES, RULES, COMBOS };
 })();

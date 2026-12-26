@@ -27,6 +27,7 @@
           <div class="eyebrow"><span class="label">${esc(T("ai.eyebrow"))}</span></div>
           <h1 class="h1">${esc(T("common.notEnough"))}</h1>
           <p class="lead mt16" style="max-width:52ch">${esc(T("result.ciLine", Math.round(S.analysis.ci ? S.analysis.ci.lo : 0), Math.round(S.analysis.ci ? S.analysis.ci.hi : 0), true))}</p>
+          <p class="notice mt16" style="max-width:52ch">${esc(F("ai.notEnoughWhy", S.analysis.switchRT.length, S.analysis.repeatRT.length))}</p>
           <div class="btn-row mt32"><a class="btn" href="#/result">${esc(T("common.back"))}</a><a class="btn btn--primary" href="#/">${esc(T("common.again"))}</a></div>
         </div></div>`;
       return;
@@ -178,6 +179,7 @@
     const verdictText = v === "in" ? T("ai.verdictIn") : v === "same" ? T("ai.verdictSame") : T("ai.verdictWrong");
     const chipClass = v === "in" ? "chip chip--ok" : v === "same" ? "chip" : "chip chip--warn";
 
+    const err = (x) => (actual ? Math.round(Math.abs(x - actual.point)) : null);
     S.check = {
       point: actual ? actual.point : null, lo: actual ? actual.lo : null, hi: actual ? actual.hi : null,
       verdict: v, aiPoint, persistence: base, prior: PRIOR,
@@ -189,7 +191,6 @@
       S.tally = AI.addTally(aiPoint - actual.point, base - actual.point);
     }
     const tally = S.tally || AI.readTally();
-    const err = (x) => (actual ? Math.round(Math.abs(x - actual.point)) : null);
     const prt = S.predictionAnalysis ? S.predictionAnalysis.switchRT.concat(S.predictionAnalysis.repeatRT) : [];
     const pmin = prt.length ? Math.min(...prt) : 0;
     const pmax = prt.length ? Math.max(...prt) : 1;

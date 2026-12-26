@@ -83,7 +83,7 @@ window.EN = {
     exitNo: "Keep going",
     reloadNote: "The page reloaded during the session, so that session was discarded and a new key mapping was drawn. Nothing partial is used.",
     lockedNote: "A session is running. Finish it, or use Exit to discard it.",
-    practiceAcc: "You answered %s% correctly in the practice trials. The blocks start now; nothing is scored until then.",
+    practiceAcc: (p) => `You answered ${p}% correctly in the practice trials. The blocks start now; nothing is scored until then.`,
     practiceAgain: "Try the practice again",
     practiceGo: "Start the blocks",
     practiceDoneTitle: "Practice complete",
@@ -178,6 +178,7 @@ window.EN = {
     verdictWrong: "The AI got the direction wrong.",
     errorAI: "AI error", errorPersistence: "Persistence error", errorPrior: "Prior error",
     errorNote: "One short block is a stable target, so the last baseline lands close to it and the AI, which commits to a number before the block runs, looks worse on absolute error. Its value is reading the pattern and saying what to test next, not guessing one number.",
+    notEnoughWhy: "The AI screen needs at least 15 usable trials in each condition. This session has %s switch and %s repeat trials after the exclusions, so the plan would be built on too little.",
     checkNote: "17 trials is noisy, and this block is a different condition from the baseline, so a gap between prediction and actual is expected.",
     conditionName: {
       cue200: "cue 200 ms — harder preparation",
