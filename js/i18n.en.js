@@ -13,7 +13,7 @@ window.EN = {
   common: {
     start: "Start the experiment", method: "Read the method", back: "Back", next: "Continue",
     again: "Run again", export: "Export", loading: "Working", optional: "Optional", of: "of",
-    trial: "Trial", block: "Block", ms: "ms", ciShort: "95% CI", sec: "s", none: "none", yes: "yes", no: "no",
+    trial: "Trial", block: "Block", ms: "ms", pp: "pp", ciShort: "95% CI", sec: "s", none: "none", yes: "yes", no: "no",
     illustrative: "Illustrative", demoBadge: "Example session",
     notEnough: "Not enough clean trials to compute a switch cost."
   },

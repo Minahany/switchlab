@@ -29,7 +29,7 @@ window.AI = (function () {
     "Predict the switch cost of that block. Reply with JSON only, no prose:",
     '{"shift":number,"band":number}',
     "shift is the change from the measured baseline cost, in ms, between -100 and 100: positive if the next block should cost more than the baseline, negative if less.",
-    "A switch cost is a difference between two conditions, usually between -50 and +150 ms. A raw reaction time is 200 to 400 ms and is never a valid answer here.",
+    "A switch cost is a difference between two conditions. The payload gives the usual range for this paradigm in difference.usualRangeMs; use that number, never a raw reaction time of 200 to 400 ms.",
     "band is half the width of the interval you are willing to commit to, between 10 and 80 ms."
   ].join(" ");
 
@@ -41,7 +41,7 @@ window.AI = (function () {
     return {
       v: 1,
       experiment: "task-switching, cue on every trial",
-      target: "switch cost in ms: difference between switch and repeat means. Not a raw response time. Usual range 0 to 60 ms.",
+      target: "switch cost in ms: difference between switch and repeat means. Not a raw response time.",
       rts: rt,
       difference: analysis.ci
         ? (function () {
@@ -58,7 +58,7 @@ window.AI = (function () {
               ciLow: Math.round(analysis.ci.lo),
               ciHigh: Math.round(analysis.ci.hi),
               ciIncludesZero: includesZero,
-              usualRangeMs: "0 to 60"
+              usualRangeMs: USUAL_RANGE.text
             };
           })()
         : null,
@@ -122,6 +122,9 @@ window.AI = (function () {
 
   const BANNED = /(adhd|diagnos|disorder|intellig|brain|impaired|impairment|iq\b|dyslex|autis|deficit|smart|stupid|talent|gifted|تشخيص|اضطراب|ذكاء|دماغ|إعاق|توحد|فرط الحركة|ضعف القدر)/i;
 
+  /* One published usual range: the page's own figure and the payload both read this. */
+  const USUAL_RANGE = { point: 84, lo: 31, hi: 140, text: "31 to 140" };
+
   const READINGS = ["near_zero", "positive", "negative", "unstable"];
 
   /* The page's own classification of the measured difference. The model's
@@ -172,7 +175,7 @@ window.AI = (function () {
     const sw = one(analysis.meanSwitch), rp = one(analysis.meanRepeat);
     /* the difference is computed from the two numbers the sentence prints,
        so the arithmetic on screen always adds up */
-    const d = one(sw - rp);
+    const d = one(analysis.meanSwitch - analysis.meanRepeat);
     const measured = one(ci.point);
     const lo = Math.round(ci.lo), hi = Math.round(ci.hi);
     /* the reading is always computed from the interval the sentence quotes,
@@ -415,5 +418,5 @@ window.AI = (function () {
     console.error("SWITCHLAB sentence self-check error:", e);
   }
 
-  return { WORKER_URL, CHOOSE_PROMPT, PREDICT_PROMPT, MENU, CONDITIONS, payloadFrom, askChoose, askPredict, rulePlan, verdict, readTally, addTally, validateChoose, validatePredict, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck, rangeFrom, readingConflicts };
+  return { USUAL_RANGE, WORKER_URL, CHOOSE_PROMPT, PREDICT_PROMPT, MENU, CONDITIONS, payloadFrom, askChoose, askPredict, rulePlan, verdict, readTally, addTally, validateChoose, validatePredict, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck, rangeFrom, readingConflicts };
 })();

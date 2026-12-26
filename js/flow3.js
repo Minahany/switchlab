@@ -50,7 +50,7 @@
       let plan;
       if (choose.ok) {
         const m = AI.MENU.filter((x) => x.id === choose.condition)[0] || {};
-        const base = S.analysis.ci ? S.analysis.ci.point : 0;
+        const base = S.analysis.meanSwitch != null && S.analysis.meanRepeat != null ? S.analysis.meanSwitch - S.analysis.meanRepeat : (S.analysis.ci ? S.analysis.ci.point : 0);
         const got = !!(predict && predict.ok);
         const range = AI.rangeFrom(base, got ? predict.shift : 0, got ? predict.band : 80);
         plan = {
@@ -186,7 +186,7 @@
 
   function sealedView() {
     const p = S.plan;
-    const base = S.analysis.ci ? S.analysis.ci.point : 0;
+    const base = S.analysis.meanSwitch != null && S.analysis.meanRepeat != null ? S.analysis.meanSwitch - S.analysis.meanRepeat : (S.analysis.ci ? S.analysis.ci.point : 0);
     return `
         <div class="wrap section" style="padding-block-start:0">
           <div class="two">
