@@ -218,6 +218,8 @@
     }
     window.addEventListener("hashchange", () => {
       if (!S.busy) return;
+      const field = document.getElementById("field");
+      if (!field || field.hidden) return;
       if (location.hash === "#/run") return;
       history.replaceState(null, "", "#/run");
       toast(I18N.t("run.lockedNote"));
