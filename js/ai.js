@@ -168,7 +168,7 @@ window.AI = (function () {
     const ci = analysis && analysis.ci;
     if (!ci) return "";
     const withPrediction = !opts || opts.withPrediction !== false;
-    const one = (x) => Math.round(x * 10) / 10;
+    const one = (x) => (Math.round(x * 10) / 10).toFixed(1);
     const sw = one(analysis.meanSwitch), rp = one(analysis.meanRepeat);
     /* the difference is computed from the two numbers the sentence prints,
        so the arithmetic on screen always adds up */
