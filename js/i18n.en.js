@@ -19,7 +19,8 @@ window.EN = {
     notEnough: "Not enough clean trials to compute a switch cost.",
     noSessionTitle: "No session yet.",
     noSessionBody: "This page shows the result of a real session you run yourself. Start the experiment first, then come back.",
-    noSessionCta: "Start the experiment"
+    noSessionCta: "Start the experiment",
+    noSessionSample: "or see an example session"
   },
   home: {
     eyebrow: "The task-switching experiment",
