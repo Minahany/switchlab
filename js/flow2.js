@@ -224,7 +224,7 @@
     g.fillText("TASK-SWITCHING EXPERIMENT", 64, 112);
     g.fillStyle = "#F2F3F5";
     g.font = "500 128px 'IBM Plex Mono', monospace";
-    const cost = a.ci ? (a.ci.point > 0 ? "+" : "") + Math.round(a.ci.point) : "—";
+    const cost = a.ci ? (Math.round(a.ci.point) === 0 ? "0" : (a.ci.point > 0 ? "+" : "") + Math.round(a.ci.point)) : "—";
     g.fillText(cost + " ms", 64, 280);
     g.fillStyle = "#3FD0B0";
     g.font = "400 30px 'IBM Plex Mono', monospace";
