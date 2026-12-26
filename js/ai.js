@@ -8,11 +8,12 @@ window.AI = (function () {
 
   const SYSTEM_PROMPT = [
     "You are the planning component of a three-task switching experiment: shape, colour and size share two response keys.",
-    "You receive measured summary statistics from one participant, as JSON.",
+    "You receive measured summary statistics from one participant, as JSON. difference.point is that participant's measured switch cost in ms.",
     "Reply with JSON only. No sentences, no explanation, no advice. Exact shape:",
-    '{"plan":{"cueMs":200|500|1000,"switchRate":0.25|0.5|0.75,"rule":"shape|colour|size"},"prediction":{"point":number,"lo":number,"hi":number},"reading":"near_zero|positive|negative|unstable"}',
-    "prediction is the switch cost for the next block in ms: the difference between the switch and repeat means, never a raw response time. Usual switch cost is 0 to 60 ms. lo < point < hi, all between 0 and 600.",
-    "reading classifies the measured difference in the payload: near_zero when difference.ciIncludesZero is true; positive when the point is above zero and the interval excludes zero; negative when it is below zero and the interval excludes zero; unstable only when the interval is wider than 150 ms.",
+    '{"plan":{"cueMs":200|500|1000,"switchRate":0.25|0.5|0.75,"rule":"shape|colour|size"},"prediction":{"shift":number,"band":number},"reading":"near_zero|positive|negative|unstable"}',
+    "prediction.shift is the CHANGE you expect in the switch cost for the next block, in ms, relative to the measured baseline: positive if the next block's cost will be higher than the baseline, negative if lower, between -100 and 100. Do not restate the baseline level and do not copy its interval; predict the change.",
+    "prediction.band is half the width of your predicted interval, between 10 and 80 ms. The page builds the interval as baseline + shift, plus or minus band.",
+    "reading classifies the measured baseline difference: near_zero when difference.ciIncludesZero is true; positive when the point is above zero and the interval excludes zero; negative when it is below zero and the interval excludes zero; unstable only when the interval is wider than 150 ms.",
     "plan picks the condition that best tests this participant's switch cost: cueMs 200 is shorter preparation and a larger cost is expected; cueMs 1000 is longer preparation and a smaller cost is expected; switchRate 0.75 is more switching and harder; switchRate 0.25 is less switching and easier. 500 and 0.5 are the baseline values.",
     "plan.rule is the dimension the next block opens with: shape, colour or size. Choose the one where the per-rule means suggest preparation matters most.",
     "The page writes its own sentence from your reading and numbers. Never write that sentence yourself."
@@ -154,25 +155,48 @@ window.AI = (function () {
   /* Runs the four clause cases in both languages. Called on load: a sentence
      that contradicts its own numbers is a build failure, not a style choice. */
   function selfCheck() {
-    const cases = [
-      { ci: { point: 0.2, lo: -1, hi: 2 }, plan: { predictedLow: 40, predictedHigh: 80 }, reading: "near_zero" },
-      { ci: { point: 30, lo: 10, hi: 50 }, plan: { predictedLow: 20, predictedHigh: 60 }, reading: "positive" },
-      { ci: { point: -30, lo: -50, hi: -10 }, plan: { predictedLow: 40, predictedHigh: 80 }, reading: "negative" },
-      { ci: { point: 4, lo: -1, hi: 2 }, plan: { predictedLow: 0, predictedHigh: 5 }, reading: "near_zero" }
-    ];
     const out = [];
+    const cases = [
+      { ci: { point: 0.2, lo: -1, hi: 2 }, base: 0.2, shift: 40, band: 20 },
+      { ci: { point: 40, lo: 10, hi: 70 }, base: 40, shift: -20, band: 15 },
+      { ci: { point: -30, lo: -50, hi: -10 }, base: -30, shift: 15, band: 25 },
+      { ci: { point: 250, lo: 200, hi: 300 }, base: 250, shift: -60, band: 40 }
+    ];
     for (const lang of ["en", "ar"]) {
       const dict = lang === "ar" ? window.AR : window.EN;
       if (!dict) continue;
       const F = (p, ...a) => I18N.fmt(p, ...a);
       for (const c of cases) {
+        const range = rangeFrom(c.base, c.shift, c.band);
+        const widthOk = Math.abs((range.hi - range.lo) - 2 * c.band) <= 1;
+        const centreOk = Math.abs((range.lo + range.hi) / 2 - (c.base + c.shift)) <= 1;
+        const plan = { predictedLow: range.lo, predictedHigh: range.hi };
         const analysis = { ci: c.ci, meanSwitch: 170, meanRepeat: 172 };
-        const text = sentence(c.plan, analysis, F, { withPrediction: true });
-        const v = verifySentence(text, c.ci, c.plan, true);
-        out.push({ lang, reading: readingFromCi(c.ci), ok: v.ok, why: v.why || null, text });
+        const text = sentence(plan, analysis, F, { withPrediction: true });
+        const v = verifySentence(text, c.ci, plan, true);
+        const inside = verdict(c.ci.point, plan) === "in";
+        const saysInside = /falls inside that range|القيمة المقيسة داخله/.test(text);
+        out.push({
+          lang, reading: readingFromCi(c.ci), range: [range.lo, range.hi],
+          ok: widthOk && centreOk && v.ok && inside === saysInside,
+          why: !widthOk ? "interval width does not come from the band"
+            : !centreOk ? "interval centre is not baseline plus shift"
+            : v.why || (inside !== saysInside ? "verdict and sentence disagree" : null),
+          text
+        });
       }
     }
     return out;
+  }
+
+  /* The predicted interval is the baseline cost moved by the model's shift,
+     with a width set by the model's band. The baseline never lends its width. */
+  function rangeFrom(base, shift, band) {
+    const centre = base + shift;
+    let lo = Math.round(centre - band), hi = Math.round(centre + band);
+    lo = clamp(lo, -300, 600); hi = clamp(hi, -300, 600);
+    if (hi - lo < 10) hi = Math.min(600, lo + 10);
+    return { lo, hi, point: Math.round(centre) };
   }
 
   function validate(raw) {
@@ -185,22 +209,20 @@ window.AI = (function () {
     if ([0.25, 0.5, 0.75].indexOf(switchRate) === -1) return { ok: false, why: "switchRate not in menu" };
     const rule = String(plan.rule || "").trim().toLowerCase();
     if (RULE_MENU.indexOf(rule) === -1) return { ok: false, why: "rule not in menu" };
-    let lo = Number(pred.lo), hi = Number(pred.hi), point = Number(pred.point);
-    if (!isFinite(lo) || !isFinite(hi) || !isFinite(point)) return { ok: false, why: "prediction not numeric" };
-    if (lo > hi) { const t = lo; lo = hi; hi = t; }
-    lo = clamp(lo, 0, 600); hi = clamp(hi, 0, 600);
-    if (hi - lo < 5) hi = Math.min(600, lo + 5);
-    point = clamp(point, lo, hi);
-    const mid = (lo + hi) / 2;
-    if (mid > 120) return { ok: false, why: "prediction looks like a raw response time, not a switch cost" };
-    const measured = window.SL && window.SL.analysis && window.SL.analysis.ci ? window.SL.analysis.ci.point : null;
-    if (measured != null && Math.abs(mid - measured) > 100) return { ok: false, why: "prediction is more than 100 ms away from the measured switch cost" };
+    const shift = Number(pred.shift), band = Number(pred.band);
+    if (!isFinite(shift) || !isFinite(band)) return { ok: false, why: "prediction needs a numeric shift and band" };
+    if (shift < -100 || shift > 100) return { ok: false, why: "shift is outside -100 to 100 ms" };
+    if (band < 10 || band > 80) return { ok: false, why: "band is outside 10 to 80 ms" };
+    const a = window.SL && window.SL.analysis;
+    const base = a && a.ci ? a.ci.point : 0;
+    const range = rangeFrom(base, shift, band);
+    const lo = range.lo, hi = range.hi, point = range.point;
     const reading = String(raw.reading || "").trim().toLowerCase();
     if (READINGS.indexOf(reading) === -1) return { ok: false, why: "reading not in menu" };
     const out = {
       condition: conditionFrom(cueMs, switchRate),
       rule, cueMs, switchRate,
-      predictedLow: Math.round(lo), predictedHigh: Math.round(hi), predictedPoint: Math.round(point),
+      predictedLow: lo, predictedHigh: hi, predictedPoint: point, shift: Math.round(shift), band: Math.round(band),
       reading, source: "model"
     };
     const pageReading = pageReadingOf();
@@ -255,6 +277,8 @@ window.AI = (function () {
       cueMs: condition === "cue200" ? 200 : condition === "cue1000" ? 1000 : 500,
       switchRate: condition === "switch75" ? 0.75 : condition === "switch25" ? 0.25 : 0.5,
       predictedLow: lo, predictedHigh: hi, predictedPoint: Math.round((lo + hi) / 2),
+      shift: Math.round((lo + hi) / 2 - (analysis.ci ? analysis.ci.point : 0)),
+      band: Math.max(10, Math.round((hi - lo) / 2)),
       reading: pageReadingOf() || "near_zero",
       source: "rule"
     };
@@ -343,5 +367,5 @@ window.AI = (function () {
     console.error("SWITCHLAB sentence self-check error:", e);
   }
 
-  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck };
+  return { WORKER_URL, SYSTEM_PROMPT, CONDITIONS, payloadFrom, ask, rulePlan, verdict, readTally, addTally, validate, clamp, sentence, pageReadingOf, readingFromCi, verifySentence, selfCheck, rangeFrom };
 })();
