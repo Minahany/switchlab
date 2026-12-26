@@ -389,3 +389,11 @@ html[dir="rtl"] .result__ci .unit{ font-family:"IBM Plex Sans Arabic", var(--san
 .field__rules i{ opacity:.45; font-style:normal; padding:0 2px; }
 html[dir="rtl"] .field__rules{ font-family:"IBM Plex Sans Arabic", var(--sans); font-size:12px; }
 @media (max-width:719px){ .field__rules{ flex-direction:column; align-items:center; gap:2px; font-size:11px; } html[dir="rtl"] .field__rules{ font-size:12px; } }
+
+/* The rules line always spans the full width of the key strip. */
+.field__legend{ display:grid; grid-template-columns:1fr 1fr; }
+.field__rules{ grid-column:1 / -1; }
+@media (min-width:720px){
+  .field__legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 40px; }
+  .field__rules{ order:-1; flex:1 1 100%; }
+}
