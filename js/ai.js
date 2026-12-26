@@ -37,19 +37,23 @@ window.AI = (function () {
       target: "switch cost in ms: difference between switch and repeat means. Not a raw response time. Usual range 0 to 60 ms.",
       rts: rt,
       difference: analysis.ci
-        ? {
-            point: Math.round(analysis.ci.point),
-            sign: analysis.ci.point < 0 ? "negative" : analysis.ci.point > 0 ? "positive" : "zero",
-            direction: analysis.ci.point < 0
-              ? "switch trials were FASTER than repeat trials, so the switch cost is negative"
-              : analysis.ci.point > 0
-                ? "switch trials were SLOWER than repeat trials, so the switch cost is positive"
-                : "switch and repeat trials were the same speed",
-            ciLow: Math.round(analysis.ci.lo),
-            ciHigh: Math.round(analysis.ci.hi),
-            ciIncludesZero: analysis.ci.lo <= 0 && analysis.ci.hi >= 0,
-            usualRangeMs: "0 to 60"
-          }
+        ? (function () {
+            const p = Math.round(analysis.ci.point);
+            const includesZero = analysis.ci.lo <= 0 && analysis.ci.hi >= 0;
+            return {
+              point: p,
+              sign: includesZero ? "zero" : p < 0 ? "negative" : "positive",
+              direction: includesZero
+                ? "the interval includes zero, so switch and repeat trials were indistinguishable in this session and the switch cost is not distinguishable from zero"
+                : p < 0
+                  ? "switch trials were FASTER than repeat trials, so the switch cost is negative"
+                  : "switch trials were SLOWER than repeat trials, so the switch cost is positive",
+              ciLow: Math.round(analysis.ci.lo),
+              ciHigh: Math.round(analysis.ci.hi),
+              ciIncludesZero: includesZero,
+              usualRangeMs: "0 to 60"
+            };
+          })()
         : null,
       switchCost: analysis.ci
         ? { point: Math.round(analysis.ci.point), ciLow: Math.round(analysis.ci.lo), ciHigh: Math.round(analysis.ci.hi), method: "percentile bootstrap, 1000 resamples" }
@@ -60,10 +64,12 @@ window.AI = (function () {
         correct: analysis.counts.correct,
         wrong: analysis.counts.wrong,
         noAnswer: analysis.counts.miss,
-        droppedFast: analysis.counts.fast,
-        droppedSlow: analysis.counts.slow,
-        droppedFirst: analysis.counts.first,
-        droppedAfterError: analysis.counts.afterError,
+        droppedWrong: analysis.counts.dropWrong,
+        droppedMiss: analysis.counts.dropMiss,
+        droppedFast: analysis.counts.dropFast,
+        droppedSlow: analysis.counts.dropSlow,
+        droppedFirst: analysis.counts.dropFirst,
+        droppedAfterError: analysis.counts.dropAfterError,
         usedSwitch: analysis.switchRT.length,
         usedRepeat: analysis.repeatRT.length
       },
