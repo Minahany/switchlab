@@ -74,7 +74,7 @@ window.Results = (function () {
       const t = T("results.type." + r.type) || r.type || "—";
       const v = T("results.verdict." + r.verdict) || r.verdict || "—";
       const cells = [
-        `<td class="mono">${esc(r.id || "—")}</td>`,
+        `<td class="mono"><bdi dir="ltr">${esc(r.id || "—")}</bdi></td>`,
         `<td class="mono">${clock(r.at)}</td>`,
         `<td>${esc(t)}</td>`,
         `<td class="n"><bdi dir="ltr">${r1(r.baseline.cost)}</bdi> <span class="muted small"><bdi dir="ltr">[${r0(r.baseline.lo)}–${r0(r.baseline.hi)}]</bdi></span></td>`,

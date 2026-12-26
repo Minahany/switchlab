@@ -201,7 +201,6 @@ window.EN = {
       switch25: "A lower switch rate should lower the cost: fewer switches to absorb."
     },
     ruleName: { shape: "shape", colour: "colour", size: "size" },
-    guardNote: "A guard rejects diagnosis or ability language in the model's text and re-asks once. If it still fails, the page falls back to the rule-based plan.",
     planTitle: "Chosen condition",
     planReason: "Reason",
     predictTitle: "Predicted interval",

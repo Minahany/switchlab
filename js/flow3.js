@@ -134,7 +134,6 @@
                 <span>${esc(T("start.honesty")[4][0])}</span>
               </div>
               <p class="small muted mt16">${esc(T("start.honesty")[4][1])}</p>
-              <p class="small muted mt16">${esc(T("ai.guardNote"))}</p>
             </div>
           </div>
         </div>`;

@@ -120,7 +120,6 @@ window.AI = (function () {
   function round1(x) { return x == null ? null : Math.round(x * 10) / 10; }
   function round3(x) { return x == null ? null : Math.round(x * 1000) / 1000; }
 
-  const BANNED = /(adhd|diagnos|disorder|intellig|brain|impaired|impairment|iq\b|dyslex|autis|deficit|smart|stupid|talent|gifted|تشخيص|اضطراب|ذكاء|دماغ|إعاق|توحد|فرط الحركة|ضعف القدر)/i;
 
   /* One published usual range: the page's own figure and the payload both read this. */
   const USUAL_RANGE = { point: 84, lo: 31, hi: 140, text: "31 to 140" };
