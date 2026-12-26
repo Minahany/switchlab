@@ -165,10 +165,10 @@ window.AI = (function () {
     };
   }
 
-  const AR_NOTE = " Write interpretation and reason in Modern Standard Arabic (فصحى) only. Keep the JSON keys, the condition and the rule values in Latin script exactly as specified. Use these terms exactly: switch trial = محاولة تبديل, repeat trial = محاولة تكرار, switch cost = كلفة التبديل, preparation time = زمن التحضير, response time = زمن الاستجابة, confidence interval = مجال الثقة. Do not translate switch/repeat as تكيّف or فترة. Write in this style, and keep this grammar: \"كان متوسط زمن الاستجابة في محاولات التبديل 188.3 مللي ثانية، وفي محاولات التكرار 191.5 مللي ثانية، فالفرق -3.2 مللي ثانية، أي أن التبديل كان أسرع وكلفة التبديل سالبة.\" Another acceptable sentence: \"توقعي كان بين 40 و80 مللي ثانية، والقياس -3، والفرق متوقع لأن الجولة الواحدة قصيرة وضوضاءها عالية، والمجال المعتاد بين 20 و60.\"";
+  const AR_NOTE = "اكتب التفسير والسبب بالعربية الفصحى فقط، ولا تكتب أي جملة إنجليزية. استخدم هذه المصطلحات: محاولة تبديل، محاولة تكرار، كلفة التبديل، زمن التحضير، زمن الاستجابة، مجال الثقة. مثال صحيح: «كان متوسط زمن الاستجابة في محاولات التبديل 188 مللي ثانية، وفي محاولات التكرار 191 مللي ثانية، فالفرق -3 مللي ثانية، أي أن التبديل كان أسرع وكلفة التبديل سالبة». ومثال ثانٍ: «توقعي كان بين 40 و80 مللي ثانية، والقياس -3، والفجوة متوقعة لأن الجولة الواحدة قصيرة وضوضاءها عالية». ";
 
   function systemFor() {
-    return SYSTEM_PROMPT + (I18N.lang === "ar" ? AR_NOTE : "");
+    return I18N.lang === "ar" ? AR_NOTE + SYSTEM_PROMPT : SYSTEM_PROMPT;
   }
 
   async function ask(payload) {
